@@ -9,13 +9,14 @@ export const PROFILE = {
   name: "Mannat Goyal",
   handle: "@mannatgoyal",
   location: "Patiala, Punjab, India",
-  roleHeadline: "Computer Engineering · Embedded EV Telemetry & AI/ML",
+  roleHeadline: "AI Systems, Quantum ML, Embedded EV Telemetry & Engineering Leadership",
+  availability: "June 2027 Grad · Open to Jan–Jun 2027 Internships",
   educationConfirmed: {
     degree: "B.E. Computer Engineering",
     institution: "Thapar Institute of Engineering & Technology (TIET)",
     cgpa: "8.04/10",
     graduation: "June 2027",
-    period: "2023 – 2027",
+    period: "2023 – Jun 2027",
   },
   secondaryEducation: {
     degree: "B.Sc. Data Science & Artificial Intelligence (Online)",
@@ -117,13 +118,13 @@ export const CASE_STUDIES: CaseStudy[] = [
         "Revised IEEE manuscript schematics and Severson baseline parity tables (0.13 cyc parity; 19.05% vs 107.20 cyc ElasticNet; 37.06% vs 137.87 cyc Variance).",
       ],
       validatedOutcomes: [
-        "MIT-Stanford LFP `m04` 3-seed ensemble reached 86.78 cyc RMSE (classical Ridge baseline: 88.25 cyc).",
-        "CALCE pipeline achieved 96.30% balanced accuracy, 95.50% macro F1, 100% early-warning detection (20-cycle median lead / 10.0–15.0 min buffer), and 0.00% healthy false alarms (`K=3`).",
-        "Gowin GW2AR-18C FPGA CMAC RTL verified at 0.44 µs (1,847 LUT4s, 83/83 Verilog + 15/15 HIL bench checks).",
+        "23-Cell NASA `exp_hqml_final` Track: VQC reached **96.30% balanced accuracy** & **95.50% macro F1** (100% warning detection, 20-cycle median lead, 0% false alarms) vs. LSTM **81.20% balanced accuracy** (16.7% premature false alarm) and RF **72.31%**.",
+        "MIT-Stanford LFP (124 cells) `m04` 3-seed ensemble reached 86.78 cyc RMSE (classical Ridge baseline: 88.25 cyc), and CALCE LOCO achieved up to 10.0–15.0 min advance voltage buffer with 0.00% healthy false alarms (`K=3`).",
+        "Completed FPGA Bench Prototype: Gowin GW2AR-18C CMAC RTL verified at 0.44 µs (1,847 LUT4s, 83/83 Verilog + 15/15 HIL bench checks).",
       ],
       remainingLimitations: [
-        "Quantum circuits execute on PennyLane classical simulator; classical Ridge (88.25 cyc) & LogReg (79.1% LOCO) match or outperform VQC tracks, and earlier V2 4q HQNN took 94.025s vs XGBoost 0.2044s.",
-        "Uses public NIST test key over 1 MHz SPI bench wiring—not an automotive-certified ISO 26262 or vehicle pack deployment.",
+        "23-cell NASA cohort mixes operating protocols and has 0 warning/runaway samples in `val` (`B0029–B0031`), so strict LOCO testing moved to CALCE & MIT-Stanford; quantum circuits run on PennyLane classical simulator, and Ridge/LogReg match or beat VQC on m05 and CALCE LOCO.",
+        "Hardware integration distinction: ESP32 + Tang Nano 20K FPGA verification is complete on 1 MHz SPI bench hardware with a public NIST test key, whereas readback-disabled eFuses, CAN-FD/100BASE-T1 bus migration, and 500 ms ISO 26262 watchdog timers remain planned hardware work.",
       ],
     },
     collaborators: [
@@ -184,7 +185,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       ],
       "team-achievement": [
         "Hardware RTL Design & Verification (Jeeya Ahuja & Mehak Chohan) + Evaluation & Hardware Integration (Drishti Mittal): ESP32 AES-128-CMAC gateway + Gowin Tang Nano 20K FPGA Verilog RTL (1,847 LUT4s = 8.91%, 75.12 MHz Fmax, 0.44 µs CMAC, 83/83 Verilog + 15/15 HIL tests).",
-        "Data Pipeline & Overall Architecture (Gunika Sohal): MIT-Stanford LFP 124-cell `m04` 3-seed PG-HQML ensemble (86.78 cyc Primary RMSE, `R² = 0.951`) vs 88.25 cyc Ridge, plus CALCE CS2 96.30% balanced accuracy / 20-cycle lead time.",
+        "Data Pipeline & Overall Architecture (Gunika Sohal): MIT-Stanford LFP 124-cell `m04` 3-seed PG-HQML ensemble (86.78 cyc Primary RMSE, `R² = 0.951`) vs 88.25 cyc Ridge, CALCE CS2 10–15 min buffer, and 23-cell NASA `exp_hqml_final` track (VQC 96.30% Bal Acc / 95.50% Macro F1 vs LSTM 81.20%).",
       ],
       "future-work": [
         "Replace the public NIST test key (`2b7e1516...`) with readback-disabled FPGA eFuse provisioning, add a 500 ms SPI watchdog heartbeat, and migrate from SPI to isolated CAN-FD.",
@@ -342,8 +343,25 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
 // Verifies in 12 cycles @ 27 MHz (0.44 us) inside 2 dummy SPI bytes (8 us buffer)`,
     },
     experimentNonComparabilityNote:
-      "The rows below represent four distinct evaluation tracks (CALCE 8-qubit Compendium, CALCE 4-qubit IEEE Fold-0, MIT-Stanford m04 3-seed ensemble, and MIT-Stanford m05 single-seed ablation) with different qubit counts, cohort sizes, seeds, and fold scopes. Do not merge or treat their percentages as directly comparable. Crucially, classical baselines match or outperform quantum variants on CALCE LOCO (Logistic Regression 79.1% recall / 0.867 BalAcc; XGBoost 0.863 Macro F1 vs. standalone 4q VQC 32.1% / 0.350 BalAcc and Fold-0 HQML 67.4%) and on MIT-Stanford m05 single-seed Primary RMSE (Ridge 88.25 cyc vs. PG-HQML 97.36 cyc).",
+      "The rows below represent five distinct evaluation tracks (NASA 23-cell `exp_hqml_final`, NASA 4-cell LOCO negative control, CALCE 8-qubit Compendium, CALCE 4-qubit IEEE Fold-0, MIT-Stanford m04 3-seed ensemble, and MIT-Stanford m05 single-seed ablation) plus V1–V3 HQL exploration with different cohort sizes, feature sets, seeds, and split scopes. Do not merge or treat percentages across tracks as directly comparable. Crucially, classical baselines match or outperform quantum variants on CALCE LOCO (LogReg 79.1% recall / 0.867 BalAcc; XGBoost 0.863 Macro F1 vs. standalone VQC 32.1% / 0.350 BalAcc and Fold-0 HQML 67.4%) and on MIT-Stanford m05 single-seed Primary RMSE (Ridge 88.25 cyc vs. PG-HQML 97.36 cyc).",
     experimentComparisonTable: [
+      {
+        trackId: "trial-1-23cell-hqml",
+        architecture: "VQC vs. LSTM & RF Baselines (NASA 23-Cell Multi-Cell Suite)",
+        qubits: "VQC (8 feat.)",
+        dataset: "NASA PCoE (23 cells: 14 Tr / 3 Val / 6 Test)",
+        splitProtocol: "Battery-Held-Out (480 test seqs, Seed 42)",
+        reportedMetrics: [
+          { label: "VQC Balanced Acc / Macro F1", value: "96.30% / 95.50% (0% FA)" },
+          { label: "LSTM Baseline Balanced Acc", value: "81.20% (81.55% F1, 16.7% FA)" },
+          { label: "RF Baseline Balanced Acc", value: "72.31% (11.5 cyc median lead)" },
+          { label: "Early Warning Detection", value: "100% @ 20-cycle median lead (VQC)" },
+        ],
+        sourceFile: "trial_01_nasa_pcoe/experiments/results/exp_hqml_final/",
+        attribution: "team-achievement",
+        discrepancyFlag:
+          "Kept strictly separate from 4-cell NASA LOCO & CALCE/MIT tracks: validation cells (B0029–B0031) contain 0 warning/runaway rows and NASA cells combine mixed cycling regimes.",
+      },
       {
         trackId: "trial-1-nasa",
         architecture: "Classical Baselines + Standalone VQC (Discarded Control)",
@@ -550,10 +568,10 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
       },
       {
         id: "vq-calce-track",
-        claim: "CALCE early-warning pipeline reached 96.30% balanced accuracy, 95.50% macro F1, and 20-cycle median lead time (separated from 4q IEEE Fold-0)",
-        metricValue: "96.30% Bal Acc / 20 cyc",
-        datasetOrScope: "CALCE CS2_35–38 (tracks kept distinct)",
-        evidenceSource: "Gunika19/voltquant.capstone & Resume PDF",
+        claim: "NASA 23-cell exp_hqml_final track: VQC reached 96.30% Bal Acc / 95.50% Macro F1 (0% FA) vs. LSTM 81.20% Bal Acc and RF 72.31% (kept separate from CALCE 4-cell LOCO)",
+        metricValue: "96.30% vs 81.20% LSTM",
+        datasetOrScope: "NASA 23 cells (14 Tr / 3 Val / 6 Test; Seed 42)",
+        evidenceSource: "trial_01_nasa_pcoe/experiments/results/exp_hqml_final/",
         attribution: "team-achievement",
         confidence: "verified",
       },
@@ -598,7 +616,8 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
     ],
     limitations: [
       "Not certified: bench testing verifies AES-128-CMAC, monotonic seq, and bit-mask rules against an SPI bench harness and ISO 26262-inspired K=3 logic—zero automotive ISO 26262, UN ECE R100, or GB 38031 certification has been performed.",
-      "Public NIST test key (2b7e151628aed2a6abf7158809cf4f3c) is compiled into voltquant_spi_top.v for reproducible academic testing rather than provisioned into readback-disabled eFuses.",
+      "Completed vs. planned hardware: ESP32 gateway + Gowin GW2AR-18C FPGA CMAC RTL + 16x2 I2C LCD are built and verified over 1 MHz SPI using the public NIST test key (2b7e151628aed2a6abf7158809cf4f3c); readback-disabled eFuse provisioning, 500 ms SPI watchdog, and CAN-FD / 100BASE-T1 migration remain planned work.",
+      "23-cell NASA caveat: while VQC achieved 96.30% balanced accuracy (vs. LSTM 81.20% and RF 72.31%) on the 6-cell test split of `exp_hqml_final`, validation split `B0029–B0031` held 0 warning/runaway rows and NASA data mixes operating temperatures—which drove our move to CALCE & MIT-Stanford.",
       "Team authorship split: Mannat Goyal (Project lead, integration, hybrid QML), Gunika Sohal (Data pipeline & architecture), Drishti Mittal (Evaluation & HW integration), Jeeya Ahuja & Mehak Chohan (Hardware RTL design & verification).",
       "Classical baselines match or outperform quantum tracks on CALCE LOCO (LogReg 79.1% recall vs. standalone 4q VQC 32.1% and Fold-0 HQML 67.4%), single-seed MIT m05 Primary RMSE (Ridge 88.25 vs. PG-HQML 97.36), and earlier V1–V3 4-qubit HQL runs (94.025s vs XGBoost 0.2044s).",
       "Quantum circuits execute on PennyLane classical simulator (default.qubit), and CALCE 10.0–15.0 min advance buffers reflect terminal voltage cutoff onset rather than internal thermal-runaway calorimetry.",
@@ -615,10 +634,10 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
     ],
     supportingArtifacts: [
       {
-        label: "IEEE Manuscript (LaTeX Source)",
-        pathOrUrl: "Capstone/Voltquant/research_paper/voltquant_ieee_paper.tex",
+        label: "IEEE Working Manuscript (LaTeX Source — Pre-Submission)",
+        pathOrUrl: "Capstone/research_paper/voltquant_ieee_paper.tex",
         kind: "paper",
-        note: "Updated Nov 24, 2026 · 6 co-authors (Sohal, Goyal, Chohan, Mittal, Ahuja, Jindal)",
+        note: "Updated Nov 24, 2026 · 'VoltQuant: Synthesizing Hybrid Quantum Machine Learning and Hardware Root-of-Trust for Electric Vehicle Battery Safety' (Sohal*, Goyal, Chohan, Mittal, Ahuja, Jindal) — completed capstone manuscript, not yet peer-reviewed.",
       },
       {
         label: "VoltQuant Hardware Report",
@@ -965,7 +984,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
     ],
     assets: [],
     links: [
-      { label: "GitHub Repo (auto_research_lab)", href: "https://github.com/mannatgoyal", kind: "repo" },
+      { label: "GitHub Repo (auto_research_lab)", href: "https://github.com/mannatgoyal/auto_research_lab", kind: "repo" },
       { label: "Research Hub", href: "/research", kind: "internal" },
     ],
     relatedSlugs: ["aibiomed-ckd", "evoquant", "voltquant"],
@@ -1287,14 +1306,14 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         "Season '26-27: Niladri Chakraborty (Captain), Anirudh Tanikella (Vice Captain), Dravin Chawla & Aditya Sood (Tech Directors), plus subteam leads. Season '25-26: Pranav Gupta (Captain), Sanidhiya Gupta (VC), Raghav Garg (TM), Tejas Kothiyal (Elec Lead), Pratham Sharma (DAQ Lead).",
       personalContributions: [
         "Worked at the hardware–software boundary on STM32/ESP32 sensor integration, data acquisition (DAQ), and real-time EV telemetry across mechanical, electrical, and software sub-teams during the IC-to-EV transition.",
-        "Led a 40–50 member cross-functional EV team against an INR 45L budget as Team Manager (from Jan 2026), coordinating timelines, documentation, and design reviews.",
+        "Led a 40–50 member cross-functional EV team against an INR 45L budget as Team Manager (from Jan 2026), overseeing sponsor engagement, industry relations, procurement, alumni coordination, design reviews, and competition operations.",
         "Led the FB 2026 Cost & Manufacturing Real Case (23.00/25 Real Case score): designed the ISA-95 + Infor CloudSuite + Python Edge Gateway (Ignition SCADA/MQTT) architecture and cost/ROI model for scaling from 1 prototype/yr to 5,000 units/month.",
         "Contributed to Formula Student BPP (`ReDrive Motion/Stride/Fusion` BPEFS for EV 19 & `Trackverse` BPP for SUPRA '25), initial Custom BMS R&D (halted right now), and `teamfateh.com`.",
       ],
       validatedOutcomes: [
-        "FB 2026 Cost & Manufacturing (Car E04): **23.00 / 25** Real Case Scenario (`5/5` prioritization, cost math & execution) inside a `75.30 / 100` team Cost Event score.",
-        "Team Outcomes — TUFF 17 (2024-25): First EV (Emrax 228, 285.6V), SUPRA SAE 2025 2nd Runner-Up (EV Overall) & 1st in Engineering Design, Formula Bharat 2025 Top 10 Overall & Engineering Design Finalist, Pi-EV 2024 Procurement Winner.",
-        "Team Outcomes — TUFF 18 (2025-26): Cleared Accumulator TI & Mechanical TI at Formula Bharat 2026 and SUPRA SAE 2026.",
+        "SUPRA SAE 2026 (Team Outcome, TUFF 18): **Overall EV P3**, **Cost P1**, **Engineering Design Report P2**, **Business Plan Presentation (EV) P2**; cleared Accumulator TI & Mechanical TI (halted at brake test; did not progress to dynamic events).",
+        "Formula Bharat 2026 (Team Outcome, Car E04): Cleared Accumulator & Mechanical TI; Cost Event **`75.30 / 100`** with **`23.00 / 25`** on the Cost Real Case Scenario.",
+        "TUFF 17 (2024–25 Inaugural EV after 16 IC Seasons): SUPRA SAE 2025 **2nd Runner-Up EV** & **1st Engineering Design**, Formula Bharat 2025 **Top 10 Overall** & **Design Finalist**, Pi-EV 2024 **Procurement Winner**.",
       ],
       remainingLimitations: [
         "Private Team Fateh DAQ repo stays internal to the organization; initial Custom BMS R&D is halted prior to hardware fabrication.",
@@ -1326,8 +1345,8 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
     ],
     headlineStat: {
       label: "Team Leadership & Competition",
-      value: "40–50 Members · SUPRA '25 P1 Design",
-      scope: "Team Achievement · INR 45L Budget · Accumulator TI",
+      value: "40–50 Engineers · SUPRA '26 P3 EV / P1 Cost",
+      scope: "INR 45L Budget · SUPRA '25 P1 Design · FB '26 23/25",
       attribution: "team-achievement",
     },
     problemStatement: {
@@ -1351,8 +1370,8 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         "Static Events & Initial BMS R&D: Led the ISA-95 Formula Bharat Cost Real Case (`SolidWorks, Infor PLM/ERP/MES, AWS edge`), contributed to Formula Student BPP, and worked on initial Custom BMS R&D (halted right now).",
       ],
       "team-achievement": [
-        "TUFF 17 (2024–25): Team Fateh's first electric racecar (`Emrax 228`, `285.6V`), SUPRA SAE 2025 2nd Runner-Up (EV Overall) & 1st in Engineering Design, Formula Bharat 2025 Top 10 Overall & Engineering Design Finalist, Pi-EV 2024 Procurement Winner.",
-        "TUFF 18 (2025–26): Refined Emrax 228 / DTI HV550 / Molicel P45B EV platform; cleared Accumulator TI & Mechanical TI at Formula Bharat 2026 and SUPRA SAE 2026.",
+        "TUFF 17 (2024–25): Team Fateh's first electric racecar (`Emrax 228`, `285.6V`) following 16 IC seasons (`TUFF 01–16`), earning SUPRA SAE 2025 2nd Runner-Up (EV Overall) & 1st Engineering Design, Formula Bharat 2025 Top 10 Overall & Design Finalist, Pi-EV 2024 Procurement Winner.",
+        "TUFF 18 (2025–26): Cleared Accumulator TI & Mechanical TI at Formula Bharat 2026 (`75.30/100` Cost, `23.00/25` Real Case) and SUPRA SAE 2026 (**Overall EV P3**, **Cost P1**, **Engineering Design Report P2**, **BPP EV P2**; stopped at brake test prior to dynamic events).",
         "TUFF 19 (2026–27): Active multi-division design and build cycle.",
       ],
     },
@@ -1384,10 +1403,10 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         layer: "Leadership & Operations",
         fileOrModule: "Team-Fateh-Website-2026/src/data/team_current.json & Resume",
         summary:
-          "Team Manager (Jan 2026 – Present) coordinating 40–50 engineers across 6 divisions (`Vehicle Dynamics`, `Aerodynamics`, `Powertrain & Thermal`, `Electronics`, `Data Acquisition`, `Structures`), timelines, design reviews, and the INR 45L budget.",
+          "Team Manager (Jan 2026 – Present) leading 40–50 engineers across 6 divisions (`Vehicle Dynamics`, `Aerodynamics`, `Powertrain & Thermal`, `Electronics`, `Data Acquisition`, `Structures`) against an INR 45L annual budget—handling sponsor engagement, industry relations, procurement, alumni engagement (including alumni-backed portal work), documentation governance, and competition operations.",
         keySpecs: [
           "40–50 cross-functional engineers across 6 technical divisions",
-          "INR 45L annual build & competition budget oversight",
+          "INR 45L budget · sponsors, industry relations, procurement & alumni coordination",
         ],
         attribution: "personally-contributed",
       },
@@ -1440,7 +1459,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         rows: [
           ["2024 · TUFF 16", "KTM 390 IC · 185 kg · 42 BHP · 5-axis uprights", "Final Combustion Evolution; FS Italy Competitor; FB '24 2nd Runner-Up"],
           ["2025 · TUFF 17", "First EV · Emrax 228 · 285.6V Accumulator", "Pi-EV '24 Procurement Winner; FB '25 Top 10 & Design Finalist; SUPRA '25 2nd Runner-Up EV & 1st Engineering Design"],
-          ["2026 · TUFF 18", "Refined EV · Emrax 228 / DTI HV550 / Molicel P45B", "Cleared Accumulator TI & Mechanical TI (FB & SUPRA 2026); FB26 Cost Real Case 23.00 / 25 (75.30/100 Cost Total)"],
+          ["2026 · TUFF 18", "Refined EV · Emrax 228 / DTI HV550 / Molicel P45B", "SUPRA SAE '26: Overall EV P3, Cost P1, EDR P2, BPP (EV) P2 (TI cleared; stopped at brake test); FB '26 Cost Real Case 23.00 / 25"],
           ["2026-27 · TUFF 19", "Active Season Build", "Mannat Goyal serving as Team Manager (40–50 members, INR 45L budget) · BPP ReDrive"],
         ],
         sourceFile: "Team-Fateh-Website-2026/src/app/cars/page.tsx, Resume & E04_Cost_Feedback.pdf",
@@ -1505,8 +1524,8 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
       },
       {
         id: "fs-tuff18",
-        claim: "TUFF 18: Cleared Accumulator TI & Mechanical TI (Formula Bharat 2026 & SUPRA SAE 2026)",
-        evidenceSource: "Team-Fateh-Website-2026/src/app/cars/page.tsx",
+        claim: "TUFF 18: SUPRA SAE 2026 Overall EV P3, Cost P1, Engineering Design Report P2, BPP (EV) P2; Accumulator & Mech TI cleared at FB '26 & SUPRA '26 (halted at SUPRA '26 brake test before dynamics)",
+        evidenceSource: "cars/page.tsx + Team Competition Record",
         attribution: "team-achievement",
         confidence: "verified",
       },
@@ -1521,6 +1540,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
     ],
     limitations: [
       "Private Team Fateh DAQ organization code/schematics remain confidential.",
+      "SUPRA SAE 2026 EV P3 & static podiums reflect overall/static standings after passing Accumulator & Mechanical TI; the car did not clear the brake test to run dynamic events.",
       "Initial Custom BMS R&D is halted right now prior to hardware build; Cost Real Case and BPP are static competition cases rather than deployed factory software.",
     ],
     lessonsLearned: [
@@ -1609,24 +1629,24 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
     evidenceStatus: "verified",
     timeframe: "2026 · Quantitative Research",
     summary:
-      "Deterministic backtesting engine (`Python >=3.13`, `src/evoquant/`) auditing whether Genetic Algorithms or Particle Swarm Optimization beat Exhaustive Grid Search on SPY (2015–2022) across `8,498` configs, 4 walk-forward windows, and 5 seeds—proving higher optimizer search accuracy does not prevent negative out-of-sample Sharpe.",
+      "Deterministic backtesting and optimization engine (`Python >=3.13`, `src/evoquant/`) integrating historical `SPY` OHLCV data (`2015–2022`) via `yfinance` to compare Exhaustive Grid Search (`8,498` configs), Genetic Algorithms, and Particle Swarm Optimization across strict chronological train/validation/test splits—showing why higher in-sample Sharpe fails out-of-sample.",
     roleSummary:
-      "Sole developer & researcher (`github.com/mannatgoyal/EvoQuant`, modular `src/evoquant/` engine with 6 pytest suites covering backtest, data, metrics, PSO, GA, and walk-forward validation).",
+      "Sole developer & researcher (`github.com/mannatgoyal/EvoQuant`, modular `src/evoquant/` engine with 6 pytest suites covering backtest, data ingestion, metrics, PSO, GA, and walk-forward validation).",
     projectAtAGlance: {
       problem:
-        "Metaheuristic optimizers (GA/PSO) are often claimed to discover more robust trading strategies than Grid Search without testing out-of-sample overfitting or coordinate stagnation.",
-      myRole: "Author & researcher (`src/evoquant/`, deterministic evaluation cache, 6 pytest suites).",
+        "Metaheuristic optimizers (GA/PSO) are often claimed to discover more robust trading strategies than Grid Search without testing out-of-sample overfitting, look-ahead leakage, or coordinate stagnation.",
+      myRole: "Author & researcher (`src/evoquant/`, `yfinance` data ingestion, deterministic evaluation cache, 6 pytest suites).",
       collaborators: "Independent research repository (`github.com/mannatgoyal/EvoQuant`).",
       personalContributions: [
-        "Implemented deterministic backtester, evaluation cache, Moving Average crossover search space (`8,498` configs), Exhaustive Grid Search, Vanilla GA, and continuous PSO.",
-        "Benchmarked 5 seeds (`42–46`) under a fixed `1,000`-unique-eval budget, diagnosing PSO velocity-rounding stagnation (3/5 seeds).",
+        "Implemented `evoquant/data/ingest.py` (`yfinance` `SPY` OHLCV + `Adj Close` return separation + JSON reproducibility manifests) and deterministic next-bar backtester with explicit dividend cashflows.",
+        "Built Exhaustive Grid Search (`8,498` configs), Vanilla GA, and continuous PSO under an equal `1,000`-unique-eval budget across seeds `42–46`, diagnosing PSO velocity-rounding stagnation (3/5 seeds).",
       ],
       validatedOutcomes: [
-        "All three optimizers yielded negative out-of-sample Validation Sharpe on SPY (`Grid: -0.2862`, `GA: -0.2152`, `PSO: -0.2520`), empirically demonstrating overfitting.",
-        "GA reached a `99.09%` cache-hit rate (`4.53s` vs `230.51s` Grid Search) while secondary basin `(7, 164)` beat global train optimum `(21, 51)` in validation.",
+        "All three optimizers yielded negative out-of-sample Validation Sharpe on `SPY` (`Grid: -0.2862`, `GA: -0.2152`, `PSO: -0.2520`), empirically demonstrating overfitting.",
+        "GA reached a `99.09%` cache-hit rate (`4.53s` vs `230.51s` Grid Search) while secondary basin `(7, 164)` beat global train optimum `(21, 51)` in validation (`-0.1678` vs `-0.2862`).",
       ],
       remainingLimitations: [
-        "Single equity ETF (`SPY`) moving-average strategy cannot support live capital deployment; negative OOS Sharpe proves overfitting.",
+        "Single equity ETF (`SPY`) moving-average strategy cannot support live capital deployment; negative OOS Sharpe proves strategy overfitting.",
         "Continuous PSO velocity decay rounds to identical integer coordinates, causing stagnation termination on seeds 43, 44, and 46.",
       ],
     },
@@ -1636,12 +1656,64 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
       scope: "SPY 2015–2022 · 8,498 configs · 5 seeds",
       attribution: "personally-implemented",
     },
-    attributionBreakdown: {
-      "personally-implemented": [
-        "Deterministic `src/evoquant/` backtesting engine (`grid_search.py`, `genetic_algorithm.py`, `particle_swarm.py`), evaluation cache, and 6 pytest suites.",
-        "Empirical report (`optimization_comparison_report.md`) candidly documenting negative OOS Sharpe and PSO rounding stagnation.",
+    problemStatement: {
+      context:
+        "Quantitative strategy backtests routinely look profitable in-sample because optimizers exploit noise over finite price histories, look-ahead indicator boundaries, or inconsistent corporate-action adjustments.",
+      whyItMatters: [
+        "Separating Execution Prices from Signal Returns: Using split/dividend-adjusted prices for share accounting introduces subtle compounding distortions compared to nominal `Open`/`Close` fills with explicit cash dividends.",
+        "Strict Out-of-Sample Honesty: Publishing negative validation Sharpe (`-0.2862` to `-0.2152`) directly tests whether metaheuristics avoid overfitting—or merely find the same overfit basin faster.",
+        "Discrete Grid Stagnation: Benchmarking continuous optimizers (PSO) on discrete integer lookback pairs `(fast_ma, slow_ma)` exposes velocity-rounding collapse masked by single-seed plots.",
       ],
     },
+    attributionBreakdown: {
+      "personally-implemented": [
+        "`evoquant/data/ingest.py`: Historical `SPY` (`2015–2022`) downloader via `yfinance` saving raw CSV + JSON provenance (`actual_start_date`, `auto_adjust=False`, `actions=True`) across chronological splits.",
+        "`evoquant/backtesting/` & `optimization/`: Next-bar execution backtester, evaluation hash cache, Exhaustive Grid Search (`8,498` points), Vanilla GA, and continuous PSO across 5 seeds (`42–46`).",
+        "Empirical audit report (`optimization_comparison_report.md`) and 6 pytest suites.",
+      ],
+    },
+    engineeringDecisions: [
+      {
+        id: "eq-dec-raw-adj",
+        topic: "Raw OHLCV Execution Accounting vs. Single Adjusted Close Series",
+        chosen: "Separate nominal `Open/High/Low/Close` for share/cash execution & explicit `Dividends`, while using `Adj Close` solely for signals",
+        alternativeRejected: "Running both indicator triggers and portfolio PnL fills directly on backwards-adjusted prices",
+        rationale:
+          "Maintains realistic historical cashflow accounting while avoiding spurious jumps at split/dividend dates in technical indicators.",
+        attribution: "personally-implemented",
+      },
+      {
+        id: "eq-dec-budget",
+        topic: "Fixed 1,000-Unique-Eval Cache Budget for GA vs. PSO Parity",
+        chosen: "Enforce an equal `1,000` unique strategy evaluation cap backed by an evaluation cache",
+        alternativeRejected: "Comparing wall-clock runtimes or raw iteration counts with uncached duplicate re-evaluations",
+        rationale:
+          "Reveals that GA evaluated only `228.2` mean unique points (`99.09%` cache hits) vs PSO's `888.2` (`84.72%` cache hits), exposing exploration diversity vs premature convergence.",
+        attribution: "personally-implemented",
+      },
+    ],
+    implementationModules: [
+      {
+        id: "eq-mod-data",
+        name: "SPY Historical Data & Chronological Split Engine",
+        layer: "src/evoquant/data/",
+        fileOrModule: "ingest.py (`download_ticker_data`, `load_and_split_data`)",
+        summary:
+          "Fetches daily `SPY` OHLCV + corporate actions via `yfinance`, enforces chronological train/validation/test cutoffs with indicator warm-up buffers, and serializes reproducibility manifests.",
+        keySpecs: ["SPY 2015–2022 daily bars", "Raw OHLC + Adj Close split with JSON provenance"],
+        attribution: "personally-implemented",
+      },
+      {
+        id: "eq-mod-opt",
+        name: "Grid Search, Genetic Algorithm & PSO Benchmarker",
+        layer: "src/evoquant/optimization/ & backtesting/",
+        fileOrModule: "grid_search.py, genetic_algorithm.py, particle_swarm.py, engine.py",
+        summary:
+          "Searches `8,498` MA-crossover parameter pairs using exhaustive grid evaluation (`230.51s`), tournament/crossover GA (`4.53s`), and velocity-bounded PSO (`17.26s`, pop/swarm `50`).",
+        keySpecs: ["Seed 42–46 multi-run evaluation", "Secondary basin (7, 164) outperforming global train peak (21, 51) in OOS"],
+        attribution: "personally-implemented",
+      },
+    ],
     dataTables: [
       {
         id: "evoquant-opt-table",
@@ -1667,9 +1739,34 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         confidence: "verified",
       },
     ],
+    challengesAndDebugging: [
+      {
+        id: "eq-chg-stagnation",
+        challenge: "PSO terminated prematurely on 3 of 5 seeds (`43`, `44`, `46`)",
+        rootCause: "As continuous PSO inertia velocities decayed, particle position updates rounded onto previously cached integer MA pairs for 50 consecutive generations.",
+        resolutionOrLesson: "Added explicit termination-reason logging (`stagnation` vs `budget_reached`) and preserved negative-control metrics rather than retuning seeds after seeing validation scores.",
+      },
+    ],
     limitations: [
       "Negative validation Sharpe confirms single-asset Moving Average strategy overfitting; strictly a methodological negative-control study.",
       "Continuous PSO suffered coordinate-rounding stagnation on 3 of 5 seeds.",
+    ],
+    lessonsLearned: [
+      "Faster optimizers (4.53s GA vs 230.51s Grid) do not fix weak alpha signals—in-sample Sharpe maximization reliably selects brittle optima unless out-of-sample validation constrains complexity.",
+    ],
+    supportingArtifacts: [
+      {
+        label: "Optimization Comparison Report",
+        pathOrUrl: "EvoQuant/reports/optimization_comparison_report.md",
+        kind: "report",
+        note: "Full seed-by-seed table across Grid, GA, and PSO (seeds 42–46)",
+      },
+      {
+        label: "Data Ingestion & Backtest Engine",
+        pathOrUrl: "EvoQuant/src/evoquant/data/ingest.py",
+        kind: "code",
+        note: "yfinance SPY pipeline + JSON reproducibility metadata + 6 pytest suites",
+      },
     ],
     assets: [],
     links: [
@@ -1677,33 +1774,33 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
       { label: "Research Hub", href: "/research", kind: "internal" },
     ],
     relatedSlugs: ["trust-strategy-motorsports", "autonomous-ml-lab"],
-    tags: ["Python 3.13", "Genetic Algorithms", "PSO", "Walk-Forward", "Overfitting Audit"],
+    tags: ["Python 3.13", "yfinance", "Grid Search", "Genetic Algorithms", "PSO", "Walk-Forward"],
   },
   {
     slug: "trust-strategy-motorsports",
-    title: "Trust Strategy Motorsports",
-    subtitle: "F1 Strategy Decision-Support with Monte Carlo, Game Theory & Q-Learning",
+    title: "F1 Strategy Engineer Toolkit (Trust Strategy Motorsports)",
+    subtitle: "Race Simulation, Monte Carlo Uncertainty, Game Theory & Q-Learning Pit Decision Engine",
     category: "ai-ml-research",
     template: "ai-ml-research",
     tier: "supporting",
     evidenceStatus: "verified",
-    timeframe: "2026 · Motorsport Analytics",
+    timeframe: "2026 · Motorsport Strategy Engineering",
     summary:
-      "Modular Formula 1 race strategy toolkit (`github.com/mannatgoyal/trust-strategy-motorsports`) combining historical FastF1 telemetry, thermodynamic tyre wear, fuel burn, Bayesian safety car odds, Stackelberg/Nash solvers, Q-learning, and a Streamlit strategist UI.",
+      "Modular race strategy decision-support framework (`github.com/mannatgoyal/trust-strategy-motorsports`) built across 16 `src/` physics and solver modules—ingesting `FastF1` sector timings, modeling fuel burn, thermodynamic tyre wear, dirty-air traffic, Bayesian safety car odds, Stackelberg/Nash equilibria, and Q-learning—with pit calls landing within 1 lap of actual Grand Prix stops.",
     roleSummary:
-      "Author & developer (16 modular `src/` physics/optimization modules, 5 pytest suites, CI workflow, and `f1_ai_strategist.py`).",
+      "Sole author & developer (16 modular `src/` physics/optimization modules, 5 pytest suites, GitHub Actions CI, and `f1_ai_strategist.py` Streamlit cockpit).",
     projectAtAGlance: {
       problem:
-        "Auditing pit-window calls under uncertainty across tyre cliff degradation, aerodynamic wake penalties, and probabilistic safety cars.",
-      myRole: "Repository author (`mannatgoyal/trust-strategy-motorsports`).",
+        "Auditing pit-window calls under coupled tyre cliff degradation, aerodynamic dirty-air penalties, fuel mass burn, and probabilistic safety cars—and applying simulation-driven strategy discipline transferable to Team Fateh endurance race pacing.",
+      myRole: "Repository author & systems developer (`mannatgoyal/trust-strategy-motorsports`).",
       collaborators: "Independent open-source toolkit (MIT License).",
       personalContributions: [
-        "Implemented `16` domain modules (`tire_degradation.py`, `fuel_model.py`, `safety_car.py`, `game_theory.py`, `reinforcement_learning.py`, `monte_carlo.py`) and Streamlit interface.",
-        "Evaluated historical batch sessions across 3 Grand Prix stints (`Monza 2023 HAM`, `Silverstone 2024 VER`, `Bahrain 2024 VER`) and CPU Monte Carlo latency.",
+        "Implemented `16` domain modules spanning telemetry (`telemetry.py`), physical wear/fuel/traffic (`tire_degradation.py`, `fuel_model.py`, `traffic.py`, `pit_stop.py`, `weather.py`), uncertainty (`safety_car.py`, `monte_carlo.py`, `trust_analysis.py`), and decision solvers (`game_theory.py`, `differential_games.py`, `reinforcement_learning.py`).",
+        "Benchmarked historical batch GP sessions (`Monza 2023 HAM`, `Silverstone 2024 VER`, `Bahrain 2024 VER`) alongside 10,000-trial CPU Monte Carlo simulation and CI pytest checks.",
       ],
       validatedOutcomes: [
         "`10,000` Monte Carlo race trials execute in `7.180 s` (`~85 MB` avg RAM on Intel i7); `1,000` trials run in `0.745 s`.",
-        "Recommended pit laps aligned within `-1` lap of actual team pit stops across the 3 benchmarked GP stints.",
+        "Recommended pit laps aligned within `-1` lap of actual team pit stops across the 3 benchmarked GP stints (`Monza 2023`, `Silverstone 2024`, `Bahrain 2024`).",
       ],
       remainingLimitations: [
         "1D exit-gap wake approximation (no 3D CFD), simplified tyre thermal slip (no full Pacejka curve), and historical batch FastF1 input—no live telemetry stream.",
@@ -1715,11 +1812,53 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
       scope: "Monza '23, Silverstone '24, Bahrain '24",
       attribution: "personally-implemented",
     },
-    attributionBreakdown: {
-      "personally-implemented": [
-        "16 simulation/optimization modules (`src/`), 5 pytest files, GitHub Actions CI, and Streamlit dashboard.",
+    problemStatement: {
+      context:
+        "Motorsport race strategy fails when deterministic lap-time averages ignore variance: a 1-second traffic gap after pit exit or an unexpected safety car shifts the optimal 1-stop vs 2-stop crossover completely.",
+      whyItMatters: [
+        "Traceable Physical Equations: Instead of black-box curve fitting, every module (`FuelModel`, `TireDegradationModel`, `F1TrafficSimulator`, `BayesianSafetyCarModel`) maps directly to explicit mathematical state transitions.",
+        "Strategy Confidence Under Uncertainty: Running 10,000 Monte Carlo stints lets an engineer inspect Strategy Trust Profiles rather than betting on a single deterministic pit lap.",
+        "Motorsport Engineering Relevance: Builds the same lap-by-lap energy, tyre/stint tradeoff, and confidence framing used in Formula Student endurance management.",
       ],
     },
+    attributionBreakdown: {
+      "personally-implemented": [
+        "16 modular physics, Bayesian, game-theory (`Stackelberg`/`Nash`), optimal-control (`SLSQP`), and Q-learning modules (`src/`), plus 5 pytest files, GitHub Actions CI, and Streamlit dashboard (`f1_ai_strategist.py`).",
+      ],
+    },
+    engineeringDecisions: [
+      {
+        id: "ts-dec-hybrid",
+        topic: "Decoupled Physics Simulators + Monte Carlo + Game Theory vs. Monolithic RL",
+        chosen: "Separate thermodynamic tyre, fuel, weather, and safety-car simulators consumed by Monte Carlo, Nash/Stackelberg, and Q-learning solvers",
+        alternativeRejected: "Training an end-to-end black-box neural policy over raw FastF1 CSVs",
+        rationale:
+          "Enables Equation-to-Code traceability (`docs/API.md`), transparent confidence intervals, and synthetic offline backup mode when live FastF1 endpoints are unavailable.",
+        attribution: "personally-implemented",
+      },
+    ],
+    implementationModules: [
+      {
+        id: "ts-mod-physics",
+        name: "Physical Race Engine (`telemetry`, `tire_degradation`, `fuel_model`, `traffic`, `weather`)",
+        layer: "Physics & FastF1 Ingestion",
+        fileOrModule: "src/telemetry.py, tire_degradation.py, fuel_model.py, traffic.py, pit_stop.py",
+        summary:
+          "Normalizes historical FastF1 sector/DRS/gap streams into quadratic fuel timing penalties, compound thermal heating/wear-cliff drops, and sigmoidal dirty-air overtaking penalties.",
+        keySpecs: ["Offline synthetic fallback generator for reproducible testing", "5 pytest suites under .github/workflows/ci.yml"],
+        attribution: "personally-implemented",
+      },
+      {
+        id: "ts-mod-solvers",
+        name: "Monte Carlo, Game Theory, SLSQP & Q-Learning Strategy Engine",
+        layer: "Decision & Confidence Layer",
+        fileOrModule: "src/monte_carlo.py, trust_analysis.py, game_theory.py, differential_games.py, reinforcement_learning.py",
+        summary:
+          "Evaluates joint probability rollouts (`10,000` trials in `7.180 s`), Bayesian safety-car posteriors, mixed Nash/Stackelberg undercut responses, continuous `SLSQP` throttle pacing, and Q-learning pit policies.",
+        keySpecs: ["~85 MB average RAM for 10k rollouts", "Streamlit cockpit in f1_ai_strategist.py"],
+        attribution: "personally-implemented",
+      },
+    ],
     dataTables: [
       {
         id: "ts-gp-validation",
@@ -1748,6 +1887,17 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
     limitations: [
       "Explicitly non-CFD (`1D` wake), simplified tyre dynamics (`no Pacejka slip`), and batch-only (`no live F1 telemetry stream`).",
     ],
+    lessonsLearned: [
+      "Expressing pit-call robustness as confidence distributions over safety-car timing and undercut risk is far more informative to human strategists than a single deterministic lap recommendation.",
+    ],
+    supportingArtifacts: [
+      {
+        label: "API Reference & Equation Matrix",
+        pathOrUrl: "trust-strategy-motorsports/README.md & docs/API.md",
+        kind: "report",
+        note: "10 mathematical equations mapped directly to Python classes and methods",
+      },
+    ],
     assets: [
       {
         id: "ts-ui-shot",
@@ -1766,33 +1916,102 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
       },
     ],
     relatedSlugs: ["evoquant", "formula-student-ev"],
-    tags: ["FastF1", "Monte Carlo", "Game Theory", "Q-Learning", "Streamlit", "Python"],
+    tags: ["FastF1", "Monte Carlo", "Game Theory", "Q-Learning", "SLSQP", "Streamlit", "Python"],
   },
   {
     slug: "image-forensics",
     title: "Compression-Aware Image Forensics",
-    subtitle: "6-Channel RGB + SRM ResNet18 with Leak-Proof Source-ID Splitting",
+    subtitle: "6-Channel RGB-N ResNet18 + SRM Noise Residuals with Leak-Proof Source-ID Splitting",
     category: "ai-ml-research",
     template: "ai-ml-research",
     tier: "supporting",
     evidenceStatus: "verified",
     timeframe: "2026 · Computer Vision Security",
     summary:
-      "Dual-stream RGB + frozen Spatial Rich Model (SRM) high-pass noise residual ResNet18 classifier evaluated across 6 JPEG compression tiers on a 600-image CASIA 2.0 subset with 0% source-image overlap.",
+      "Dual-stream binary tamper-detection classifier (`Authentic vs. Tampered` for splicing and copy-move manipulation) fusing spatial RGB with frozen Spatial Rich Model (SRM) high-pass noise residuals inside a 6-channel `ResNet18`, evaluated across 6 JPEG compression tiers on a 600-image CASIA 2.0 subset with `0%` source-image overlap.",
     roleSummary:
-      "Author of dataset group splitter, 6-channel ResNet18 (`conv1`), dynamic JPEG Q=20..50 augmentation, and Grad-CAM scripts.",
+      "Sole author (`github.com/mannatgoyal/image-forensics`) of dataset group splitter, 6-channel `ResNet18` (`conv1`) + frozen SRM filters, dynamic `Q=20..50` JPEG augmentation, and Grad-CAM explainability script.",
+    projectAtAGlance: {
+      problem:
+        "Social platforms re-compress tampered images (`JPEG Q=10..50`), erasing fragile boundary & sensor-noise artifacts, while standard ImageNet CNNs overfit to scene semantics and naive CASIA splits leak derivatives of the same source photo across train and validation.",
+      myRole: "Author & researcher (`mannatgoyal/image-forensics`).",
+      collaborators: "Independent computer vision research repository.",
+      personalContributions: [
+        "Prepended a frozen 3-kernel SRM high-pass residual layer (horizontal 1st-order, vertical 1st-order, Laplacian 2nd-order differences) and widened `ResNet18.conv1` to accept 6 concatenated `RGB + SRM` channels.",
+        "Built regex + connected-components source-ID group splitting (`0%` overlap on `300` authentic + `300` tampered CASIA 2.0 subset), dynamic in-memory JPEG (`Q=20..50`) compression augmentation, and `Grad-CAM` localization maps.",
+      ],
+      validatedOutcomes: [
+        "Baseline RGB-N `ResNet18` lifted clean validation accuracy from random guessing (~50%) to **`89.17%` (`0.8943` ROC-AUC)** cleanly without source leakage (`0.9102` AUC at `JPEG 50`).",
+        "Under severe `JPEG 10` degradation, dynamic JPEG augmentation lifted ROC-AUC to **`0.8837` vs `0.8636` baseline** (`+0.0201` AUC gain).",
+      ],
+      remainingLimitations: [
+        "Evaluated on a 600-image CASIA 2.0 subset rather than cross-dataset benchmarks (Columbia, NIST); robust `Q=20..50` training lowers clean accuracy by `10.84` points (`78.33%` vs `89.17%`).",
+        "Grad-CAM produces coarse weak-localization heatmaps rather than pixel-accurate segmentation masks.",
+      ],
+    },
     headlineStat: {
-      label: "Heavy Compression (JPEG 10)",
-      value: "0.8837 AUC",
-      scope: "Robust vs 0.8636 baseline (CASIA 2.0 600-img)",
+      label: "Clean / JPEG-10 Robustness",
+      value: "89.17% / 0.8837 AUC",
+      scope: "CASIA 2.0 600-img (0% source overlap)",
       attribution: "personally-implemented",
+    },
+    problemStatement: {
+      context:
+        "Digital splicing and copy-move manipulation leave microscopic quantization and camera-noise inconsistencies, but aggressive JPEG re-compression destroys high-frequency clues and exposes CNN weaknesses.",
+      whyItMatters: [
+        "Bypassing Semantic Bias: Pre-trained ImageNet backbones look at foreground objects rather than manipulation edges; frozen SRM high-pass residuals strip semantic colors and amplify noise transitions.",
+        "Eliminating CASIA Source Leakage: Because CASIA 2.0 generates multiple tampered variants from a shared authentic source photo, naive file splits allow a CNN to memorize background textures rather than manipulation signatures.",
+        "Quantifying the Compression Trade-Off: Benchmarking both Baseline and Robust models across `Clean`, `JPEG 90/70/50/30/10` makes clear where compression augmentation helps (`JPEG 10`) and where it hurts (`Clean`).",
+      ],
     },
     attributionBreakdown: {
       "personally-implemented": [
-        "Frozen 3-kernel SRM high-pass filters concatenated with RGB (`6` channels) into modified `ResNet18`.",
-        "Regex + connected-components group split ensuring 0% source-image ID overlap across train/validation.",
+        "`src/train.py` & `dataset.py`: Frozen 3-kernel SRM high-pass layer concatenated with RGB (`6` channels) into modified `ResNet18`, regex + connected-components group split (`0%` overlap), and in-memory PIL byte-stream JPEG (`Q=20..50`) augmentation.",
+        "`src/gradcam.py` & benchmarking loop: Grad-CAM weak localization heatmaps and 6-tier JPEG evaluation.",
       ],
     },
+    engineeringDecisions: [
+      {
+        id: "if-dec-srm",
+        topic: "Frozen 3-Kernel SRM Residuals + 6-Channel ResNet18 vs. Standard 3-Channel RGB",
+        chosen: "Prepend fixed SRM difference kernels and concatenate `[RGB, SRM]` (`6` channels) into `conv1`",
+        alternativeRejected: "Fine-tuning standard 3-channel ResNet18 directly on RGB pixels",
+        rationale:
+          "Keeping SRM kernels frozen preserves deterministic derivative filters that isolate noise/boundary discontinuities instead of collapsing into semantic object features.",
+        attribution: "personally-implemented",
+      },
+      {
+        id: "if-dec-groupsplit",
+        topic: "Connected-Components Source-ID Grouping vs. Random Stratified Split",
+        chosen: "Cluster shared CASIA filenames via regex and graph connected components prior to train/val split",
+        alternativeRejected: "Naive image-level stratified split across filenames",
+        rationale:
+          "Guarantees 0% shared source backgrounds across train and validation, preventing spurious validation inflation.",
+        attribution: "personally-implemented",
+      },
+    ],
+    implementationModules: [
+      {
+        id: "if-mod-pipeline",
+        name: "Leak-Proof Dataset & Dynamic JPEG Augmentation (`src/dataset.py`, `train.py`)",
+        layer: "Data & Model Pipeline",
+        fileOrModule: "src/dataset.py, src/train.py, scripts/create_subset.py",
+        summary:
+          "Extracts balanced 600-image subset (`300` authentic / `300` tampered), builds leak-proof source-ID connected components, applies on-the-fly in-memory JPEG (`Q=20..50`) compression, and feeds `[RGB, SRM]` 6-channel tensors through modified `ResNet18`.",
+        keySpecs: ["3 frozen SRM filters (H, V, Laplacian)", "6 JPEG evaluation tiers (Clean -> Q=10)"],
+        attribution: "personally-implemented",
+      },
+      {
+        id: "if-mod-gradcam",
+        name: "Grad-CAM Weak Localization (`src/gradcam.py`)",
+        layer: "Explainability",
+        fileOrModule: "src/gradcam.py",
+        summary:
+          "Generates class-discriminative Grad-CAM overlay heatmaps highlighting manipulated regions behind binary authenticity predictions.",
+        keySpecs: ["Image-level binary tamper localization overlay"],
+        attribution: "personally-implemented",
+      },
+    ],
     dataTables: [
       {
         id: "if-jpeg-table",
@@ -1813,16 +2032,42 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
     evidenceMatrix: [
       {
         id: "if-auc",
-        claim: "Under JPEG 10 compression, dynamic JPEG model achieves 0.8837 AUC vs 0.8636 baseline (+0.0201)",
-        metricValue: "0.8837 AUC",
+        claim: "Clean RGB-N ResNet18 reaches 89.17% Acc / 0.8943 AUC (0.9102 at JPEG 50); dynamic JPEG model beats baseline at JPEG 10 (0.8837 vs 0.8636 AUC)",
+        metricValue: "89.17% / 0.8837 AUC",
         datasetOrScope: "600-image CASIA 2.0 subset (0% source overlap)",
         evidenceSource: "image-forensics/README.md",
         attribution: "personally-implemented",
         confidence: "verified",
       },
     ],
+    challengesAndDebugging: [
+      {
+        id: "if-chg-tradeoff",
+        challenge: "Dynamic JPEG (`Q=20..50`) training improved `JPEG 10` AUC (`+0.0201`) but lowered uncompressed accuracy (`78.33%` vs `89.17%`)",
+        rootCause: "Heavy training-time quantization teaches the network to ignore subtle uncompressed high-frequency residuals that the clean baseline exploits.",
+        resolutionOrLesson: "Reported the full 6-tier table rather than cherry-picking `JPEG 10`, showing an ensemble or compression-estimator router is needed for production use.",
+      },
+    ],
     limitations: [
       "Evaluated on a 600-image CASIA 2.0 subset rather than full cross-dataset benchmarks; compression resilience trades off `-10.84%` accuracy on clean uncompressed images (`78.33%` vs `89.17%`).",
+      "Grad-CAM provides image-level weak localization only, not pixel-level ground-truth forgery segmentation.",
+    ],
+    lessonsLearned: [
+      "On forensic benchmarks like CASIA 2.0, regex + connected-components source grouping is as critical as model architecture—without it, models memorize background textures across train/val splits.",
+    ],
+    supportingArtifacts: [
+      {
+        label: "RGB-N Network, SRM Layer & Group Split Script",
+        pathOrUrl: "image-forensics/src/train.py & src/dataset.py",
+        kind: "code",
+        note: "6-channel ResNet18 + SRM high-pass filters + dynamic JPEG compression loader",
+      },
+      {
+        label: "Benchmarking & Grad-CAM Suite",
+        pathOrUrl: "image-forensics/README.md & src/gradcam.py",
+        kind: "report",
+        note: "Full Clean -> JPEG 10 benchmark tables and heatmap inference CLI",
+      },
     ],
     assets: [],
     links: [
@@ -1833,7 +2078,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
       },
     ],
     relatedSlugs: ["aibiomed-ckd", "cyberattack-detection"],
-    tags: ["PyTorch", "ResNet18", "SRM Filters", "Grad-CAM", "Computer Vision"],
+    tags: ["PyTorch", "ResNet18", "SRM Filters", "Grad-CAM", "JPEG Forensics"],
   },
   {
     slug: "cyberattack-detection",
@@ -1950,38 +2195,60 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
 export const WRITING_ENTRIES: WritingEntry[] = [
   {
     id: "psychology-of-obsession",
-    title: "The Psychology of Obsession: Inside Formula Student EV Testing",
+    title: "The Psychology of 24/7/365: Our Obsessive Love for Team Fateh",
     date: "2026-02-23",
     kind: "engineering-essay",
     summary:
-      "Reflections on Team Fateh's culture across HV accumulator discharge testing, skidpad, endurance preparation, and telemetry debugging.",
-    sourceLabel: "Team Fateh Blog (Verified local source)",
+      "Published on the Team Fateh blog: 'The Asymmetry of Effort' & 'The Chemistry of The Machine'—reflecting on why students spend 4 A.M. workshop nights beside oscilloscopes, HV accumulator discharge tests, and endurance prep.",
+    sourceLabel: "Team Fateh Blog (the-psychology-of-obsession.md)",
     href: "https://www.teamfateh.com",
     relatedSlug: "formula-student-ev",
-    tags: ["Team Fateh", "Formula Student", "Engineering Culture"],
+    tags: ["Team Fateh", "Formula Student", "Engineering Culture", "Mindset"],
   },
   {
     id: "building-team-fateh-experience",
-    title: "Building the New Team Fateh Web Experience",
+    title: "Precision Engineering on the Web: Building the New Team Fateh Experience",
     date: "2026-02-22",
     kind: "engineering-essay",
     summary:
-      "Technical breakdown of rebuilding Team Fateh's Next.js portal, interactive endurance simulator, 5-light reaction test, and archival team history.",
-    sourceLabel: "Team Fateh Blog (Verified local source)",
+      "Technical walkthrough of rebuilding Team Fateh's Next.js + TailwindCSS + Framer Motion site, including F1 driver livery overrides, Redline mode, the Endurance Simulator, and the 5-light start reaction test.",
+    sourceLabel: "Team Fateh Blog (building-the-new-team-fateh-experience.md)",
     href: "https://www.teamfateh.com",
     relatedSlug: "team-fateh-portal",
-    tags: ["Next.js", "Web Engineering", "Team Fateh"],
+    tags: ["Next.js", "Web Engineering", "Easter Eggs", "Team Fateh"],
   },
   {
     id: "aibiomed-leakage-audit",
-    title: "Research Note: Auditing Pre-Split SMOTE & Monograph Target Leakage in Clinical ML",
+    title: "Auditing Pre-Split SMOTE & Monograph Target Leakage in Clinical ML",
     date: "2026-11-08",
     kind: "research-note",
     summary:
-      "Why naive SMOTE before train/test splitting inflated CKD XGBoost ROC-AUC from 0.7828 to 0.9902, and why clean 5-fold CV (0.8227 ± 0.0411) matters.",
-    sourceLabel: "AIbiomed METHODOLOGY.md (Verified local source)",
+      "Why naive SMOTE before train/test splitting inflated CKD XGBoost ROC-AUC from 0.7828 to 0.9902, why clean 5-fold CV (0.8227 ± 0.0411) matters, and how drug monograph wording caused 100% Cohort 2 leakage.",
+    sourceLabel: "AIbiomed METHODOLOGY.md",
     relatedSlug: "aibiomed-ckd",
-    tags: ["Data Leakage", "BioBERT", "Clinical ML"],
+    tags: ["Data Leakage", "BioBERT", "Clinical ML", "Methodology"],
+  },
+  {
+    id: "voltquant-dataset-governance",
+    title: "Why Pooled Splits Fail Battery ML: NASA 23-Cell vs. CALCE LOCO & MIT LFP",
+    date: "2026-11-24",
+    kind: "research-note",
+    summary:
+      "Tracing why 23-cell NASA tests (`96.30%` VQC vs `81.20%` LSTM) still hide mixed-temperature protocol effects under LOCO, why CALCE CS2 & 124 MIT-Stanford LFP cells were added, and where Ridge beats quantum circuits.",
+    sourceLabel: "VoltQuant IEEE Manuscript & Audit Reports",
+    relatedSlug: "voltquant",
+    tags: ["Battery Prognostics", "LOCO Validation", "Quantum ML"],
+  },
+  {
+    id: "evoquant-overfitting-note",
+    title: "Negative-Control Study: Why GA and PSO Still Overfit SPY Moving Averages",
+    date: "2026-08-16",
+    kind: "research-note",
+    summary:
+      "Even with 99.09% cache reuse and 50x speedup over Grid Search (`4.53s` vs `230.51s`), GA (`-0.2152`) and PSO (`-0.2520`) yielded negative out-of-sample Validation Sharpe—showing optimizer speed cannot replace edge.",
+    sourceLabel: "EvoQuant Optimization Comparison Report",
+    relatedSlug: "evoquant",
+    tags: ["Quantitative Research", "Overfitting", "GA / PSO"],
   },
 ];
 
@@ -1991,7 +2258,7 @@ export const VEHICLES: VehicleRecord[] = [
     season: "2024–25",
     status: "First EV Platform",
     summary:
-      "Team Fateh's inaugural electric vehicle transitioning the team from combustion to an Emrax 228 high-voltage powertrain.",
+      "Team Fateh's inaugural electric vehicle transitioning the team from 16 combustion cars (TUFF 01–16) to an Emrax 228 high-voltage powertrain.",
     image: "./tuff_17.png",
     specs: [
       { label: "Motor", value: "Emrax 228 (285.6V)", status: "verified" },
@@ -2001,15 +2268,15 @@ export const VEHICLES: VehicleRecord[] = [
     teamAchievements: [
       "Pi-EV 2024 — Procurement Event Winner",
       "Formula Bharat 2025 — Top 10 Overall & Engineering Design Finalist",
-      "SUPRA SAE 2025 — 2nd Runner-Up EV Overall",
+      "SUPRA SAE 2025 — Overall P3 (2nd Runner-Up EV) & 1st Engineering Design",
     ],
   },
   {
     id: "TUFF 18",
     season: "2025–26",
-    status: "Accumulator & Mech TI Cleared",
+    status: "SUPRA '26 EV P3 & TI Cleared",
     summary:
-      "Refined electric Formula Student racecar retaining the Emrax 228 architecture and clearing Accumulator and Mechanical Technical Inspections.",
+      "Refined Emrax 228 EV clearing Accumulator & Mechanical TI at Formula Bharat 2026 and SUPRA SAE 2026 (halted at SUPRA '26 brake test before dynamics).",
     image: "./tuff_18.png",
     specs: [
       { label: "Motor", value: "Emrax 228", status: "verified" },
@@ -2017,7 +2284,8 @@ export const VEHICLES: VehicleRecord[] = [
       { label: "Cells", value: "Molicel P45B", status: "verified" },
     ],
     teamAchievements: [
-      "Formula Bharat 2026 & SUPRA SAE 2026 — Accumulator TI & Mechanical TI Cleared",
+      "SUPRA SAE 2026 — Overall EV P3, Cost P1, EDR P2, BPP (EV) P2",
+      "Formula Bharat 2026 — 75.30/100 Cost (23.00/25 Real Case), Accumulator & Mech TI",
     ],
   },
   {

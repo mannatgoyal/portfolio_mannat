@@ -8,7 +8,6 @@ import {
   PROFILE,
   VEHICLES,
   WRITING_ENTRIES,
-  getWorkCounts,
 } from "@/data/portfolioData";
 import type { ProjectCategory } from "@/types/portfolio";
 import {
@@ -20,7 +19,6 @@ import {
 import { RichText } from "@/components/RichText";
 
 export function HomePage() {
-  const counts = getWorkCounts();
   const webAndFunItems = CASE_STUDIES.filter((c) =>
     ["team-fateh-portal", "portfolio-3d-sandbox", "cyberattack-detection"].includes(c.slug)
   );
@@ -40,25 +38,25 @@ export function HomePage() {
             className="lg:col-span-6 space-y-4"
           >
             <p className="text-xs sm:text-sm font-mono-tabular text-[#52525b] flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span>Thapar Institute &apos;27 (8.04 CGPA)</span>
+              <span>TIET B.E. CSE (8.04 CGPA · Jun &apos;27)</span>
               <span aria-hidden="true">·</span>
               <span>IITG B.Sc. DS &amp; AI</span>
               <span aria-hidden="true">·</span>
-              <span className="text-[#c2410c] font-semibold">Team Manager, Team Fateh</span>
+              <span className="text-[#0f766e] font-semibold">Open to Jan–Jun &apos;27 Internships</span>
             </p>
 
             <h1
               id="hero-heading"
-              className="font-display text-3xl sm:text-4xl lg:text-[2.85rem] xl:text-[3.2rem] font-extrabold tracking-tight text-[#18181b] leading-[1.06]"
+              className="font-display text-3xl sm:text-4xl lg:text-[2.7rem] xl:text-[3.05rem] font-extrabold tracking-tight text-[#18181b] leading-[1.06]"
             >
-              Hey, I&apos;m Mannat. I work on{" "}
+              Hey, I&apos;m Mannat. I build{" "}
               <span className="font-editorial italic font-normal text-[#c2410c]">
-                ML systems, EV telemetry &amp; hardware projects.
+                AI systems, research infrastructure, quant studies &amp; EV telemetry.
               </span>
             </h1>
 
             <p className="text-sm sm:text-base text-[#3f3f46] leading-relaxed max-w-xl">
-              I split my week between writing Python pipelines, debugging STM32/ESP32 data acquisition and operations for a 40–50 engineer Formula Student EV team, and checking why promising benchmarks sometimes break when you inspect the data splits.
+              I combine hands-on systems implementation, leak-proof ML &amp; hybrid quantum research, and engineering leadership—building MCP experiment tooling and quantitative optimizers while managing a <strong className="text-[#18181b]">40–50 engineer Formula Student EV team</strong> (<strong className="text-[#18181b]">₹45L budget</strong>) at Team Fateh alongside STM32/ESP32 DAQ integration.
             </p>
 
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
@@ -142,7 +140,7 @@ export function HomePage() {
                 Aged lithium cells plunge from <strong className="text-[#f59e0b]">3.00V to 2.75V in 13.2–72.8 seconds</strong> on CALCE tests. Together with teammates Gunika Sohal, Drishti Mittal, Jeeya Ahuja, and Mehak Chohan, we paired battery prognostics with an ESP32 and Gowin Tang Nano 20K FPGA alert authenticator.
               </p>
               <p className="text-sm sm:text-base text-[#a1a1aa] leading-relaxed">
-                As project lead, I worked on integration and hybrid quantum-classical model development, while teammates owned data architecture, evaluation/HW integration, and Verilog RTL (0.44 us CMAC). We kept MIT-Stanford and CALCE tracks separate, and left <code className="text-[#f59e0b]">m05</code> in where Classical Ridge (<code className="text-[#f59e0b]">88.25 cyc</code>) beat PG-HQML.
+                As project lead, I handled integration and hybrid QML modeling alongside teammates Gunika Sohal (pipeline/architecture), Drishti Mittal (eval/HW), and Jeeya Ahuja &amp; Mehak Chohan (0.44 µs FPGA RTL). Across separate tracks, VQC hit <code className="text-[#f59e0b]">96.30%</code> Bal Acc on our 23-cell NASA run (LSTM: <code className="text-[#f59e0b]">81.20%</code>), MIT LFP hit <code className="text-[#f59e0b]">86.78</code> cyc RMSE, and we kept <code className="text-[#f59e0b]">m05</code> where Classical Ridge (<code className="text-[#f59e0b]">88.25 cyc</code>) beat PG-HQML.
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <Link
@@ -208,15 +206,15 @@ export function HomePage() {
 
             <div className="lg:col-span-5 space-y-4">
               <p className="text-sm sm:text-base text-[#3f3f46] leading-relaxed">
-                Started in Data Acquisition on STM32/ESP32 telemetry (Oct 2023–Present) and now serve as Team Manager (Jan 2026–Present) for 40–50 engineers across an INR 45L budget. Also contributed to the FB 2026 ISA-95 Cost Real Case (23.00/25 score), BPP (ReDrive &amp; Trackverse), initial Custom BMS R&amp;D (halted right now), and teamfateh.com.
+                Started in Electronics &amp; DAQ on STM32/ESP32 telemetry through the IC-to-EV shift (TUFF 16 to TUFF 17), and now serve as Team Manager (Jan 2026–Present) for 40–50 engineers across a ₹45L budget—handling sponsors, procurement, alumni coordination, Cost Real Case (23.00/25), BPP (ReDrive &amp; Trackverse), halted BMS R&amp;D, and teamfateh.com.
               </p>
 
               <div className="flex flex-wrap gap-2 font-mono-tabular text-xs">
                 <span className="px-2.5 py-1 rounded-full bg-[#0f766e]/12 text-[#0f766e] font-semibold">
-                  SUPRA &apos;25 · 1st Design &amp; 2nd Runner-Up EV
+                  SUPRA &apos;26 (Team): EV P3 · Cost P1 · EDR P2 · BPP P2
                 </span>
                 <span className="px-2.5 py-1 rounded-full bg-[#c2410c]/12 text-[#c2410c] font-semibold">
-                  FB &apos;26 Cost Real Case · 23.00 / 25
+                  SUPRA &apos;25: P1 Design · FB &apos;26 Real Case: 23/25
                 </span>
               </div>
 
@@ -243,7 +241,7 @@ export function HomePage() {
                 </a>
               </div>
               <p className="text-xs text-[#52525b]">
-                Team-private DAQ repo stays confidential; initial custom BMS R&amp;D is halted right now prior to hardware fabrication.
+                Team-private DAQ repo stays confidential; TUFF 18 cleared Accumulator &amp; Mech TI at FB/SUPRA &apos;26 (stopped at brake test before dynamics).
               </p>
             </div>
           </div>
@@ -312,9 +310,14 @@ export function HomePage() {
                       {p.title}
                     </span>
                     {p.headlineStat && (
-                      <span className="font-mono-tabular text-xs sm:text-sm font-semibold text-[#0f766e]">
-                        {p.headlineStat.value}
-                      </span>
+                      <div className="text-right shrink-0">
+                        <span className="font-mono-tabular text-xs sm:text-sm font-semibold text-[#0f766e] block">
+                          {p.headlineStat.value}
+                        </span>
+                        <span className="font-mono-tabular text-[10px] text-[#71717a] block">
+                          Solo · {p.headlineStat.label}
+                        </span>
+                      </div>
                     )}
                   </div>
                   <p className="text-sm text-[#52525b] mt-1 line-clamp-2">
@@ -379,7 +382,7 @@ export function HomePage() {
             </h2>
             <div className="flex flex-wrap gap-6 font-mono-tabular text-xs sm:text-sm font-semibold">
               <Link href="/writing" className="text-[#c2410c] hover:underline">
-                All writing ({counts.writingCount}) -&gt;
+                All writing &amp; research notes -&gt;
               </Link>
               <Link href="/sandbox" className="inline-flex items-center gap-1.5 text-[#0f766e] hover:underline">
                 <Gamepad2 className="w-4 h-4" aria-hidden="true" />

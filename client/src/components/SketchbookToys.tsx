@@ -44,9 +44,19 @@ const STORY_BEATS: StoryBeat[] = [
     sticker: boyHiBody,
     stickerAlt: "Waving mascot illustration",
     quote:
-      "Built a rule-based planner that passes jobs through 8 typed MCP tools and refuses unlogged numbers. Boring plumbing, honestly, which is why all 96 tests pass.",
+      "Solo project: a rule-based planner that passes jobs through 8 typed MCP tools (READ_ONLY / SAFE_WRITE, SHA-256 lineage) and refuses unlogged numbers—all 96 CI tests pass.",
     note: "Autonomous ML Lab",
     href: "/work/autonomous-ml-lab",
+  },
+  {
+    id: "evoquant",
+    label: "EvoQuant OOS",
+    sticker: boyShrugging,
+    stickerAlt: "Skeptical mascot illustration",
+    quote:
+      "Solo quant study: GA (4.53s) and PSO (17.26s) searched SPY faster than Grid Search (230.51s), yet all three hit negative validation Sharpe (-0.29 to -0.22). Fast optimizers don't rescue overfit signals.",
+    note: "EvoQuant quant audit",
+    href: "/work/evoquant",
   },
   {
     id: "smote",
@@ -54,7 +64,7 @@ const STORY_BEATS: StoryBeat[] = [
     sticker: boyShrugging,
     stickerAlt: "Curious mascot illustration",
     quote:
-      "Found out why earlier CKD runs looked almost perfect (0.9982 AUC): SMOTE had been run before the train/test split. Fixing the boundary dropped 5-fold CV to an honest 0.8227.",
+      "Independent audit: earlier CKD runs looked nearly perfect (0.9982 AUC) only because SMOTE ran before the train/test split. Fixing the boundary dropped 5-fold CV to an honest 0.8227.",
     note: "AIbiomed CKD audit",
     href: "/work/aibiomed-ckd",
   },
@@ -264,7 +274,7 @@ export function BatteryCliffToy() {
           >
             <img src={boyShrugging} alt="Mascot shrug" className="w-8 h-8 object-contain shrink-0" />
             <p className="opacity-90 leading-relaxed">
-              On MIT-Stanford m04, the 3-seed PG-HQML ensemble hit 86.78 cyc vs Classical Ridge at 88.25 cyc. On single-seed m05, Classical Ridge (88.25 cyc) beat PG-HQML (97.36 cyc), and on CALCE LOCO, LogReg (79.1%) beat 4Q VQC (32.1%).
+              On MIT-Stanford m04, the 3-seed PG-HQML ensemble hit 86.78 cyc vs Classical Ridge at 88.25 cyc; on NASA 23-cell, VQC hit 96.30% Bal Acc vs LSTM 81.20%. Yet on single-seed m05, Ridge (88.25) beat PG-HQML (97.36), and on CALCE LOCO, LogReg (79.1%) beat 4Q VQC (32.1%).
             </p>
           </motion.div>
         )}

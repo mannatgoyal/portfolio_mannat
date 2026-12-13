@@ -99,7 +99,7 @@ const RESUME_PROJECTS: ResumeProject[] = [
     stats: ["96.30% Bal Acc", "95.50% Macro F1", "20-cycle lead", "0% false trip", "FPGA AES-128"],
     bullets: [
       "Project lead, integration & hybrid quantum-classical model development alongside teammates Gunika Sohal (pipeline/architecture), Drishti Mittal (eval/HW integration), and Jeeya Ahuja & Mehak Chohan (FPGA RTL).",
-      "Built the hybrid quantum-classical pipeline for early detection of EV battery degradation and thermal-runaway risk: 96.30% balanced accuracy, 95.50% macro F1, 100% early-warning detection at a 20-cycle median lead time, 0% premature-warning rate.",
+      "Built the hybrid quantum-classical pipeline for EV battery prognostics: 96.30% balanced accuracy / 95.50% macro F1 vs LSTM 81.20% (NASA 23-cell track), 86.78 cyc RMSE vs 88.25 cyc Ridge (MIT LFP 124-cell), plus completed 0.44 µs Tang Nano 20K FPGA AES-128-CMAC benchtop prototype.",
     ],
     skillsUsed: ["Python", "PyTorch", "PennyLane", "FPGA (AES-128 encryption)", "real-time telemetry"],
   },
@@ -149,9 +149,26 @@ const RESUME_PROJECTS: ResumeProject[] = [
     lenses: ["ml"],
     stats: ["Within 1 pit lap", "Monza 2023", "Silverstone 2024", "Bahrain 2024"],
     bullets: [
-      "Built a modular race-strategy framework combining telemetry, race simulation, Monte Carlo modelling and Q-learning; recommendations landed within one lap of actual team pit decisions across Monza 2023, Silverstone 2024 and Bahrain 2024.",
+      "Built a modular race-strategy framework combining FastF1 telemetry, tyre/fuel/traffic models, Monte Carlo rollouts (10k trials in 7.18s), game theory, and Q-learning; recommendations landed within one lap across Monza 2023, Silverstone 2024 and Bahrain 2024.",
     ],
     skillsUsed: ["Python", "Monte Carlo simulation", "Q-learning", "scikit-learn", "XGBoost"],
+  },
+  {
+    id: "evoquant",
+    title: "EvoQuant – Quantitative Optimization Overfitting Audit",
+    stack: "Python 3.13, yfinance, Grid Search, GA, PSO",
+    repoLabel: "github.com/mannatgoyal/EvoQuant",
+    repoUrl: "https://github.com/mannatgoyal/EvoQuant",
+    caseStudyHref: "/work/evoquant",
+    period: "2026",
+    accent: "#7c3aed",
+    lenses: ["ml", "infra"],
+    stats: ["8,498 configs", "99.09% GA cache", "Negative OOS Sharpe", "6 pytest suites"],
+    bullets: [
+      "Built deterministic backtester integrating SPY historical OHLCV data (2015–2022) via yfinance across strict train/val/test splits to compare Grid Search, GA, and PSO under equal evaluation budgets.",
+      "Demonstrated empirical strategy overfitting (-0.2862 Grid / -0.2152 GA / -0.2520 PSO Validation Sharpe) and diagnosed continuous PSO coordinate-rounding stagnation across 5 seeds.",
+    ],
+    skillsUsed: ["Python", "Grid Search", "Genetic Algorithms", "Particle Swarm Optimisation", "reproducible experiment pipelines"],
   },
 ];
 
@@ -197,19 +214,19 @@ const SKILL_GROUPS: SkillGroup[] = [
 
 const AWARDS = [
   {
-    event: "SUPRA SAE 2025",
-    result: "2nd Runner-Up (EV Overall) · 1st in Engineering Design",
+    event: "SUPRA SAE 2026 (TUFF 18)",
+    result: "Overall EV P3 · Cost P1 · Eng. Design P2 · BPP (EV) P2 (TI cleared; stopped at brake test)",
     color: "#0f766e",
   },
   {
-    event: "Formula Bharat 2025",
-    result: "Top 10 Overall · Engineering Design Finalist",
-    color: "#c2410c",
+    event: "Formula Bharat 2026 (E04)",
+    result: "75.30/100 Cost (23.00/25 Real Case) · Accumulator & Mech TI Cleared",
+    color: "#92400e",
   },
   {
-    event: "Pi-EV 2024",
-    result: "Procurement Winner",
-    color: "#1d4ed8",
+    event: "SUPRA SAE 2025 & FB 2025",
+    result: "SUPRA '25 EV P3 & 1st Design · FB '25 Top 10 & Design Finalist · Pi-EV '24 Procurement Winner",
+    color: "#c2410c",
   },
 ];
 
@@ -254,7 +271,7 @@ export function ResumePage() {
                   <span>Patiala, Punjab, India</span>
                 </span>
                 <span aria-hidden="true" className="text-black/25">·</span>
-                <span className="text-[#52525b]">Hardware–Software · Embedded Telemetry · AI/ML</span>
+                <span className="text-[#52525b]">Expected Grad: Jun 2027 · Open to Jan–Jun 2027 Internships</span>
               </div>
 
               <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight text-[#18181b] leading-none print:text-3xl">
@@ -262,7 +279,7 @@ export function ResumePage() {
               </h1>
 
               <p className="text-sm sm:text-[15px] text-[#3f3f46] leading-relaxed print:text-sm">
-                Computer engineering student with hands-on <strong className="text-[#18181b]">STM32/ESP32</strong>, sensor integration and real-time telemetry experience from a Formula Student EV program, plus Python/C++ software, ML and computer-vision pipeline skills. Interested in robotics and autonomous systems, and keen to apply a strong hardware–software foundation to real-world engineering problems while learning new tools quickly.
+                Final-year Computer Engineering (TIET, 8.04 CGPA) and Data Science &amp; AI (IITG Online) student combining applied ML, hybrid quantum ML, MCP research infrastructure, quantitative optimization, and hands-on <strong className="text-[#18181b]">STM32/ESP32 EV telemetry</strong> leadership as Team Manager of Team Fateh.
               </p>
 
               <div className="flex flex-wrap items-center gap-2 pt-0.5 font-mono-tabular text-xs">
@@ -545,10 +562,10 @@ export function ResumePage() {
 
               <ul className="list-disc pl-5 text-sm sm:text-base text-[#3f3f46] space-y-2 leading-relaxed">
                 <li>
-                  Lead a <strong>40–50 member</strong> cross-functional EV engineering team against an <strong>INR 45L</strong> budget.
+                  Lead a <strong>40–50 member</strong> cross-functional EV engineering team against an <strong>INR 45L</strong> budget across 6 technical divisions.
                 </li>
                 <li>
-                  Coordinate timelines, documentation and design reviews, and led the ISA95-inspired Formula Bharat Industry 4.0 case (automation workflows, cost model, phased roadmap).
+                  Coordinate sponsor engagement, industry relations, procurement, alumni engagement, design reviews, and Formula Bharat / SUPRA competition operations, plus led the ISA-95 Formula Bharat Real Case (<strong>23.00 / 25</strong>).
                 </li>
               </ul>
             </motion.article>
@@ -589,7 +606,7 @@ export function ResumePage() {
                   Designed an edge/cloud digital-manufacturing architecture (<strong>SolidWorks, Infor PLM/ERP/MES, AWS edge</strong>) modelling automated BOM sync, procurement controls and edge-based quality interlocks.
                 </li>
                 <li>
-                  Team results: <strong>SUPRA SAE 2025</strong> – 2nd Runner-Up (EV Overall), 1st in Engineering Design; <strong>Formula Bharat 2025</strong> – Top 10 Overall, Engineering Design Finalist; <strong>Pi-EV 2024</strong> – Procurement Winner.
+                  Team results: <strong>SUPRA SAE 2026</strong> – Overall EV P3, Cost P1, Engineering Design P2, BPP (EV) P2 (TI cleared; stopped at brake test); <strong>FB 2026</strong> – 75.30/100 Cost (23/25 Real Case); <strong>SUPRA SAE 2025</strong> – EV P3, 1st Design; <strong>FB 2025</strong> – Top 10 &amp; Design Finalist; <strong>Pi-EV 2024</strong> – Procurement Winner.
                 </li>
               </ul>
             </motion.article>

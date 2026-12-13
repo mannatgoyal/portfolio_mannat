@@ -18,33 +18,66 @@ export function LeadershipPage() {
           Team Fateh — Engineering &amp; Team Leadership
         </h1>
         <p className="text-sm sm:text-base text-[#4a4a52] max-w-3xl">
-          {PROFILE.fatehRole} at Thapar Institute of Engineering &amp; Technology&apos;s Formula Student Electric team — overseeing a 40–50 member cross-functional team against an INR 45L budget, along with the FB 2026 Cost Real Case (23.00/25 score), BPP (ReDrive &amp; Trackverse), and initial Custom BMS R&amp;D (halted right now).
+          {PROFILE.fatehRole} at Thapar Institute of Engineering &amp; Technology&apos;s Formula Student Electric program—transitioning 16 combustion seasons (TUFF 01–16) into electric builds (TUFF 17–19), leading 40–50 engineers against an INR 45L budget, contributing STM32/ESP32 DAQ telemetry, FB 2026 Cost Real Case (23.00/25), BPP (ReDrive &amp; Trackverse), initial Custom BMS R&amp;D (halted), and teamfateh.com.
         </p>
       </header>
 
       <section aria-labelledby="roles-heading" className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="pub-card p-5 space-y-2">
+        <div className="pub-card p-5 space-y-3">
           <div className="font-mono-tabular text-xs font-bold text-[#c2410c]">
-            SEASON 2026–27 · JAN 2026 – PRESENT
+            PERSONAL LEADERSHIP · JAN 2026 – PRESENT
           </div>
           <h2 id="roles-heading" className="font-display font-bold text-xl text-[#16161a]">
-            Team Manager — Team Fateh
+            Team Manager — Team Fateh (40–50 Engineers · ₹45L Budget)
           </h2>
           <p className="text-sm text-[#4a4a52] leading-relaxed">
-            <RichText text="Listed on the Season 2026–27 Team Leaders roster (`team_current.json`) alongside Team Captain, Vice Captain, Technical Directors, and Subsystem Leads across Vehicle Dynamics, Aerodynamics, Powertrain & Thermal, Electronics, Data Acquisition, and Structures." />
+            <RichText text="Lead 40–50 cross-functional engineers across 6 divisions (`Vehicle Dynamics`, `Aerodynamics`, `Powertrain & Thermal`, `Electronics`, `Data Acquisition`, `Structures`) against an INR 45L annual budget—coordinating design reviews, sponsor engagement, industry relations, procurement, alumni coordination, and Formula Bharat / SUPRA SAE operations." />
           </p>
         </div>
 
-        <div className="pub-card p-5 space-y-2">
+        <div className="pub-card p-5 space-y-3">
           <div className="font-mono-tabular text-xs font-bold text-[#0f766e]">
-            SEASON 2025–26 · OCT 2023 – PRESENT
+            PERSONAL TECHNICAL CONTRIBUTION · OCT 2023 – PRESENT
           </div>
           <h2 className="font-display font-bold text-xl text-[#16161a]">
             Electronics &amp; Data Acquisition Engineer
           </h2>
           <p className="text-sm text-[#4a4a52] leading-relaxed">
-            <RichText text="Served on the Electronics & DAQ roster (`team_current.json`) and engineered Team Fateh's Next.js digital platform (`teamfateh.com`), documenting 16 historical racecars and team testing culture." />
+            <RichText text="Worked on STM32/ESP32 sensor integration, real-time EV telemetry, and cross-subteam debugging through the IC-to-EV shift (`TUFF 16 -> 17 -> 18`). Also led the FB 2026 ISA-95 Cost Real Case (`23.00/25`), contributed to BPP (`ReDrive` & `Trackverse`) and initial Custom BMS R&D (halted prior to fabrication), and built `teamfateh.com` features." />
           </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="comp-record" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ddd6ca] pb-2.5">
+          <h2 id="comp-record" className="font-display text-2xl font-bold text-[#16161a]">
+            Team Competition History &amp; IC-to-EV Progression
+          </h2>
+          <span className="font-mono-tabular text-[11px] uppercase px-2 py-0.5 rounded bg-[#efece4] text-[#4a4a52]">
+            Team-Level Achievements
+          </span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="pub-card p-4 space-y-1.5 border-l-4 border-l-[#0f766e]">
+            <div className="font-mono-tabular text-xs font-bold text-[#0f766e]">SUPRA SAE 2026 (TUFF 18)</div>
+            <p className="text-sm font-semibold text-[#16161a]">Overall EV P3 · Cost P1 · EDR P2 · BPP (EV) P2</p>
+            <p className="text-xs text-[#4a4a52]">Cleared Accumulator &amp; Mechanical TI; halted at brake test and did not progress to dynamic events.</p>
+          </div>
+          <div className="pub-card p-4 space-y-1.5 border-l-4 border-l-[#c2410c]">
+            <div className="font-mono-tabular text-xs font-bold text-[#c2410c]">Formula Bharat 2026 (E04)</div>
+            <p className="text-sm font-semibold text-[#16161a]">Cost 75.30/100 · Real Case 23.00/25</p>
+            <p className="text-xs text-[#4a4a52]">Cleared Accumulator TI &amp; Mechanical TI; ISA-95 digital-manufacturing case scenario scored 23.00/25.</p>
+          </div>
+          <div className="pub-card p-4 space-y-1.5 border-l-4 border-l-[#1d4ed8]">
+            <div className="font-mono-tabular text-xs font-bold text-[#1d4ed8]">SUPRA SAE 2025 (TUFF 17)</div>
+            <p className="text-sm font-semibold text-[#16161a]">Overall EV P3 · 1st Engineering Design</p>
+            <p className="text-xs text-[#4a4a52]">Inaugural electric vehicle (Emrax 228, 285.6V) transitioning from 16 IC seasons (TUFF 01–16).</p>
+          </div>
+          <div className="pub-card p-4 space-y-1.5 border-l-4 border-l-[#92400e]">
+            <div className="font-mono-tabular text-xs font-bold text-[#92400e]">FB &apos;25 &amp; Pi-EV &apos;24</div>
+            <p className="text-sm font-semibold text-[#16161a]">FB &apos;25 Top 10 &amp; Design Finalist · Pi-EV Procurement Winner</p>
+            <p className="text-xs text-[#4a4a52]">First electric-season procurement &amp; static design milestones under TUFF 17 transition.</p>
+          </div>
         </div>
       </section>
 

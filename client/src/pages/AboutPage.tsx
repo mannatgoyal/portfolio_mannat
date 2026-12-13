@@ -10,46 +10,71 @@ import { playClickSound } from "@/lib/audio";
 
 const SKILL_GROUPS = [
   {
-    domain: "ML & Research Tooling",
-    skills: ["PyTorch", "XGBoost", "LightGBM", "scikit-learn", "BioBERT / HuggingFace", "SHAP", "PennyLane", "MLflow", "FastAPI", "MCP Python SDK"],
-    evidenceHref: "/research",
-    note: "Used in VoltQuant, AIbiomed, Autonomous ML Lab & EvoQuant",
+    domain: "AI, ML & Quantum ML",
+    skills: ["Python", "PyTorch", "PennyLane", "XGBoost", "LightGBM", "scikit-learn", "BioBERT v1.1", "ResNet18 + SRM", "Grad-CAM", "SHAP"],
+    links: [
+      { label: "VoltQuant", href: "/work/voltquant" },
+      { label: "AIbiomed", href: "/work/aibiomed-ckd" },
+      { label: "Image Forensics", href: "/work/image-forensics" },
+    ],
+    note: "Hybrid VQC residual models, clinical BioBERT fusion, and compression-aware CV.",
   },
   {
-    domain: "Embedded & Hardware",
-    skills: ["Formula Student EV Integration", "STM32 / ESP32 (DAQ)", "Gowin Tang Nano 20K FPGA (VoltQuant)", "SPI / I²C / CAN Concepts", "Hardware-in-the-Loop Testing"],
-    evidenceHref: "/work/voltquant",
-    note: "Team Fateh EV builds & VoltQuant capstone hardware bench",
+    domain: "Research Infrastructure & Agent Systems",
+    skills: ["MCP Python SDK", "READ_ONLY / SAFE_WRITE Tiers", "MLflow Parent/Child", "FastAPI", "Pydantic", "SHA-256 Lineage", "pytest (96/96 CI)", "GitHub Actions"],
+    links: [{ label: "Autonomous ML Lab", href: "/work/autonomous-ml-lab" }],
+    note: "Bounded NL-to-experiment orchestration preventing metric hallucination and split skew.",
   },
   {
-    domain: "Languages & Web",
-    skills: ["Python", "TypeScript", "C / C++", "Verilog", "React", "Next.js", "TailwindCSS", "Vite"],
-    evidenceHref: "/work/team-fateh-portal",
-    note: "Team Fateh Next.js portal (teamfateh.com) & this site",
+    domain: "Embedded Systems, Telemetry & FPGA",
+    skills: ["STM32", "ESP32", "DAQ & Sensor Integration", "Tang Nano 20K FPGA", "Verilog", "AES-128-CMAC", "SPI / I²C", "HIL Bench Testing"],
+    links: [
+      { label: "Team Fateh EV", href: "/work/formula-student-ev" },
+      { label: "VoltQuant Hardware", href: "/work/voltquant" },
+    ],
+    note: "Formula Student EV telemetry integration plus 0.44 µs Tang Nano 20K CMAC prototype.",
+  },
+  {
+    domain: "Quantitative Research & Optimization",
+    skills: ["yfinance", "FastF1", "Grid Search", "Genetic Algorithms", "Particle Swarm Optimization", "Monte Carlo Simulation", "Q-Learning", "Nash / Stackelberg", "SLSQP"],
+    links: [
+      { label: "EvoQuant", href: "/work/evoquant" },
+      { label: "F1 Strategy Toolkit", href: "/work/trust-strategy-motorsports" },
+    ],
+    note: "Out-of-sample overfitting audits, discrete stagnation studies, and pit-window rollouts.",
+  },
+  {
+    domain: "Programming & Web Platforms",
+    skills: ["Python", "C++", "SQL", "TypeScript", "JavaScript", "Next.js", "React", "TailwindCSS", "Three.js / Cannon.js"],
+    links: [
+      { label: "teamfateh.com", href: "/work/team-fateh-portal" },
+      { label: "3D Keyboard Car", href: "/work/portfolio-3d-sandbox" },
+    ],
+    note: "Production Next.js motorsport portal and lazy-loaded interactive WebGL sandbox.",
   },
 ];
 
 const CURIOSITY_CARDS = [
   {
     id: "origin",
-    label: "How I work",
+    label: "Dual foundations",
     sticker: boyHiBody,
-    headline: "Start with what broke in the real world.",
-    body: "Whether it is a wiring loom issue at Formula Bharat or a suspicious 0.9982 AUC score in a notebook, I usually find the interesting work by tracing down why something didn't behave the way the textbook promised.",
+    headline: "Connecting hardware systems with statistical ML.",
+    body: "Studying B.E. Computer Engineering at TIET alongside IIT Guwahati's B.Sc. in Data Science & AI gives me two vocabularies: MCU pinouts, timing margins, and SPI frames on one side; data splits, priors, and validation methodology on the other.",
   },
   {
     id: "honesty",
     label: "Keeping losses visible",
     sticker: boyShrugging,
-    headline: "When simple baselines win, say so.",
-    body: "On VoltQuant m05, Classical Ridge beat our hybrid quantum network. On EvoQuant, GA and PSO both posted negative validation Sharpe. Leaving those results in the writeups makes the wins worth reading.",
+    headline: "When baselines win, report them cleanly.",
+    body: "On VoltQuant m05, Classical Ridge beat our hybrid quantum network. On EvoQuant, GA and PSO both posted negative validation Sharpe. On AIbiomed, SMOTE explained an inflated 0.9982 AUC. Leaving losses visible keeps engineering honest.",
   },
   {
-    id: "offclock",
-    label: "Outside engineering",
+    id: "leadership",
+    label: "Systems leadership",
     sticker: boyYay,
-    headline: "Pit testing, Easter eggs & a 3D keyboard car.",
-    body: "Besides ML pipelines and Formula Student racecars, I sneaked F1 Easter eggs and reaction games into teamfateh.com, and built a fun keyboard-drivable 3D car over on /sandbox.",
+    headline: "Running 40–50 engineers is systems debugging too.",
+    body: "As Team Manager at Team Fateh, managing six technical divisions, ₹45L budgets, sponsors, and scrutineering bottlenecks uses the exact same discipline as decoupling inference loops from deterministic guardrails.",
   },
 ];
 
@@ -68,16 +93,19 @@ export function AboutPage() {
             className="lg:col-span-7 space-y-5"
           >
             <p className="font-mono-tabular text-xs sm:text-sm text-[#c2410c]">
-              Thapar Institute &apos;27 · Patiala
+              Thapar Institute &apos;27 · Patiala · Open to Jan–Jun 2027 Internships
             </p>
             <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold text-[#18181b] leading-tight">
               {PROFILE.name}
             </h1>
             <p className="text-base sm:text-lg text-[#3f3f46] max-w-2xl leading-relaxed">
-              I&apos;m in my final year of {PROFILE.educationConfirmed.degree} at{" "}
-              <strong className="text-[#18181b]">{PROFILE.educationConfirmed.institution}</strong> ({PROFILE.educationConfirmed.cgpa} CGPA, graduating {PROFILE.educationConfirmed.graduation}) alongside an online{" "}
+              I&apos;m a final-year <strong className="text-[#18181b]">{PROFILE.educationConfirmed.degree}</strong> student at{" "}
+              <strong className="text-[#18181b]">{PROFILE.educationConfirmed.institution}</strong> ({PROFILE.educationConfirmed.cgpa} CGPA, graduating {PROFILE.educationConfirmed.graduation}) concurrently completing an online{" "}
               <strong className="text-[#18181b]">{PROFILE.secondaryEducation.degree}</strong> at{" "}
-              <strong className="text-[#18181b]">{PROFILE.secondaryEducation.institution}</strong>. Most of my time goes into STM32/ESP32 telemetry, ML pipelines, and managing Team Fateh Electric.
+              <strong className="text-[#18181b]">{PROFILE.secondaryEducation.institution}</strong>. My work sits at the overlap of applied ML, hybrid quantum computing, reproducible research infrastructure, quantitative optimization, and Formula Student EV systems leadership.
+            </p>
+            <p className="text-sm text-[#52525b] max-w-2xl leading-relaxed">
+              Moving between debugging embedded sensors on electric racecars, writing bounded MCP experiment harnesses, and auditing ML datasets for target leakage taught me that organizational coordination and reliable software depend on the same thing: clear boundaries at every interface.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <Link href="/resume" className="pub-btn pub-btn-primary text-sm">
@@ -184,9 +212,9 @@ export function AboutPage() {
             <h2 className="font-display font-bold text-xl sm:text-2xl text-[#18181b]">
               Team Fateh Electric
             </h2>
-            <p className="text-base text-[#3f3f46]">{PROFILE.fatehRole}</p>
+            <p className="text-base text-[#3f3f46]">{PROFILE.fatehRole} · 40–50 engineers · ₹45L budget</p>
             <Link href="/leadership" className="inline-flex items-center gap-1 font-mono-tabular text-xs sm:text-sm font-semibold text-[#c2410c] hover:underline pt-1">
-              <span>Team &amp; vehicles (40–50 engineers)</span>
+              <span>Leadership &amp; SUPRA / FB record</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </Link>
           </div>
@@ -195,25 +223,36 @@ export function AboutPage() {
 
       <section aria-labelledby="skills-heading" className="border-b border-black/10">
         <div className="site-container py-12 space-y-6">
-          <h2 id="skills-heading" className="font-display text-2xl sm:text-3xl font-bold text-[#18181b]">
-            Tools I&apos;ve actually shipped things with
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+          <div className="space-y-1">
+            <h2 id="skills-heading" className="font-display text-2xl sm:text-3xl font-bold text-[#18181b]">
+              Skills Organized by Domain &amp; Linked to Proof
+            </h2>
+            <p className="text-sm text-[#52525b]">
+              Every tool below appears in an inspected repository or Formula Student build in this portfolio.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {SKILL_GROUPS.map((g) => (
               <div key={g.domain} className="space-y-3 border-t border-black/15 pt-4 flex flex-col justify-between">
                 <div className="space-y-3">
                   <h3 className="font-display font-bold text-lg text-[#18181b]">{g.domain}</h3>
-                  <div className="flex flex-wrap gap-x-3 gap-y-1.5 font-mono-tabular text-xs sm:text-sm text-[#3f3f46]">
+                  <div className="flex flex-wrap gap-1.5 font-mono-tabular text-xs text-[#18181b]">
                     {g.skills.map((s) => (
-                      <span key={s}>· {s}</span>
+                      <span key={s} className="px-2 py-0.5 rounded bg-[#ede8dd]">
+                        {s}
+                      </span>
                     ))}
                   </div>
                   <p className="text-xs sm:text-sm text-[#52525b]">{g.note}</p>
                 </div>
-                <Link href={g.evidenceHref} className="font-mono-tabular text-xs sm:text-sm font-semibold text-[#c2410c] hover:underline inline-flex items-center gap-1 pt-2">
-                  <span>Related work</span>
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </Link>
+                <div className="flex flex-wrap gap-3 pt-2">
+                  {g.links.map((l) => (
+                    <Link key={l.href + l.label} href={l.href} className="font-mono-tabular text-xs font-semibold text-[#c2410c] hover:underline inline-flex items-center gap-1">
+                      <span>{l.label}</span>
+                      <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                    </Link>
+                  ))}
+                </div>
               </div>
             ))}
           </div>
@@ -223,8 +262,8 @@ export function AboutPage() {
       <section aria-label="Contact links">
         <div className="site-container py-12 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="font-display font-bold text-xl text-[#18181b]">Say hello</h2>
-            <p className="text-sm text-[#52525b]">Happy to chat about engineering projects, internships, or graduate roles.</p>
+            <h2 className="font-display font-bold text-xl text-[#18181b]">Availability &amp; Contact</h2>
+            <p className="text-sm text-[#52525b]">Graduating June 2027 · Open to January–June 2027 internships &amp; full-time AI/ML, systems, or technical product roles.</p>
           </div>
           <div className="flex flex-wrap gap-2.5">
             <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="pub-btn py-2 px-3.5 text-xs sm:text-sm font-mono-tabular">
