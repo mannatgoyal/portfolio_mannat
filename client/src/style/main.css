@@ -3,8 +3,8 @@
     box-sizing: border-box;
 }
 
-body,
-html
+body.sandbox-active,
+html.sandbox-active
 {
     position: fixed;
     top: 0;

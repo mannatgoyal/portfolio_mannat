@@ -11,9 +11,18 @@ export default class ThreejsJourney
 
         // Setup
         this.$container = document.querySelector('.js-threejs-journey')
+        if(!this.$container)
+        {
+            this.$messages = []
+            this.$yes = null
+            this.$no = null
+            return
+        }
         this.$messages = [...this.$container.querySelectorAll('.js-message')]
         this.$yes = this.$container.querySelector('.js-yes')
         this.$no = this.$container.querySelector('.js-no')
+        if(!this.$yes || !this.$no)
+            return
         this.step = 0
         this.maxStep = this.$messages.length - 1
         this.seenCount = window.localStorage.getItem('threejsJourneySeenCount') || 0

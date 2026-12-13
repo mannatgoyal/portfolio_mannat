@@ -1,113 +1,178 @@
-import { useEffect, useState } from "react";
-// @ts-ignore
-import Application from "./javascript/Application.js";
-import "./style/main.css";
-import { LandingGate } from "./components/LandingGate";
-import { TextPortfolioView } from "./components/TextPortfolioView";
-import { BookOpen, Home, Sparkles } from "lucide-react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { MotionConfig } from "framer-motion";
+import { Link, Route, Router, Switch, useLocation } from "wouter";
+import { SiteHeader } from "./components/SiteHeader";
+import { SiteFooter } from "./components/SiteFooter";
+import { CommandPalette } from "./components/CommandPalette";
+import { HomePage } from "./pages/HomePage";
+import { WorkIndexPage } from "./pages/WorkIndexPage";
+import { CaseStudyPage } from "./pages/CaseStudyPage";
+import { ResearchPage } from "./pages/ResearchPage";
+import { LeadershipPage } from "./pages/LeadershipPage";
+import { WritingPage } from "./pages/WritingPage";
+import { AboutPage } from "./pages/AboutPage";
+import { ResumePage } from "./pages/ResumePage";
 
-export default function App() {
-  const [viewMode, setViewMode] = useState<"landing" | "3d" | "text">("landing");
+const LazySandboxPage = lazy(() => import("./pages/SandboxPage"));
 
+const ROUTE_TITLES: Record<string, string> = {
+  "/": "Mannat Goyal — Systems, AI/ML & Automotive Engineering Portfolio",
+  "/work": "Work Index — Mannat Goyal",
+  "/research": "Research & Publications — Mannat Goyal",
+  "/leadership": "Engineering Leadership & Team Fateh — Mannat Goyal",
+  "/writing": "Writing & Technical Notes — Mannat Goyal",
+  "/about": "About — Mannat Goyal",
+  "/resume": "Resume — Mannat Goyal",
+  "/sandbox": "3D Driving Sandbox — Mannat Goyal",
+};
+
+function SandboxFallback() {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#16161A] px-6 text-center text-[#F7F4EE]">
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#C2410C] border-t-transparent" />
+      <p className="mt-4 font-mono text-xs uppercase tracking-wider text-[#DDD6CA]">
+        Loading WebGL + Cannon.js Physics Sandbox…
+      </p>
+    </div>
+  );
+}
+
+function NotFoundPage() {
+  return (
+    <section className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
+      <p className="font-mono text-xs uppercase tracking-wider text-[#C2410C]">
+        404 · Route Not Found
+      </p>
+      <h1 className="mt-3 font-serif text-3xl font-medium tracking-tight text-[#16161A] sm:text-4xl">
+        This documentation page does not exist.
+      </h1>
+      <p className="mt-4 max-w-xl text-base leading-relaxed text-[#4A4A52]">
+        Check the URL or use the navigation index and command palette (Cmd/Ctrl+K)
+        to jump directly to a case study, research artifact, or section.
+      </p>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link
+          href="/"
+          className="inline-flex items-center rounded-md bg-[#16161A] px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-[#F7F4EE] transition-colors hover:bg-[#C2410C]"
+        >
+          Return Home
+        </Link>
+        <Link
+          href="/work"
+          className="inline-flex items-center rounded-md border border-[#DDD6CA] bg-white px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-[#16161A] transition-colors hover:border-[#16161A]"
+        >
+          Explore /work
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function PortfolioShell() {
+  const [location] = useLocation();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  const isSandbox = location === "/sandbox" || location.startsWith("/sandbox/");
+
+  // Keep document title synchronized on top-level routes
   useEffect(() => {
-    // Find the canvas element defined in index.html
-    const canvas = document.querySelector(".js-canvas") as HTMLCanvasElement;
-    if (!canvas) return;
+    if (ROUTE_TITLES[location]) {
+      document.title = ROUTE_TITLES[location];
+    }
+  }, [location]);
 
-    // Instantiate the WebGL application
-    const app = new Application({
-      $canvas: canvas,
-    });
+  // Scroll to top on navigation (unless hash is targeted)
+  useEffect(() => {
+    if (!window.location.hash) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  }, [location]);
 
-    return () => {
-      // Clean up physics, postprocessing, cameras, and window listeners on unmount
-      if (app && typeof app.destructor === "function") {
-        app.destructor();
+  // Global keyboard shortcuts: Cmd/Ctrl+K and '/' outside text inputs
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteOpen((prev) => !prev);
+        return;
+      }
+
+      if (
+        event.key === "/" &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !isSandbox
+      ) {
+        const target = event.target as HTMLElement | null;
+        const tagName = target?.tagName;
+        if (
+          tagName === "INPUT" ||
+          tagName === "TEXTAREA" ||
+          tagName === "SELECT" ||
+          target?.isContentEditable
+        ) {
+          return;
+        }
+        event.preventDefault();
+        setPaletteOpen(true);
       }
     };
-  }, []);
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isSandbox]);
+
+  if (isSandbox) {
+    return (
+      <main id="main-content" className="min-h-screen">
+        <Suspense fallback={<SandboxFallback />}>
+          <LazySandboxPage />
+        </Suspense>
+      </main>
+    );
+  }
 
   return (
-    <>
-      {/* 1. Entry Landing Gate (Mode Selector) */}
-      {viewMode === "landing" && (
-        <LandingGate 
-          onSelect3D={() => setViewMode("3d")}
-          onSelectText={() => setViewMode("text")}
-        />
-      )}
+    <div className="flex min-h-screen flex-col bg-[#faf9f6] text-[#141417]">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
 
-      {/* 2. Text / Structured Portfolio View */}
-      {viewMode === "text" && (
-        <TextPortfolioView 
-          onSwitchTo3D={() => setViewMode("3d")}
-          onOpenGate={() => setViewMode("landing")}
-        />
-      )}
+      <SiteHeader onOpenPalette={() => setPaletteOpen(true)} />
 
-      {/* 3. 3D World Top Navigation HUD */}
-      {viewMode === "3d" && (
-        <div className="fixed top-5 right-5 z-[95] flex items-center gap-3">
-          {/* Mode Selector / Home button */}
-          <button 
-            onClick={() => setViewMode("landing")}
-            className="sketch-btn py-1.5 px-4 text-xs font-serif font-black bg-[#fcf8f2] hover:bg-white cursor-pointer"
-          >
-            <Home className="w-3.5 h-3.5 text-[#d68c45]" />
-            <span className="hidden sm:inline">Mode Selector</span>
-          </button>
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+        <Switch>
+          <Route path="/" component={HomePage} />
+          <Route path="/work" component={WorkIndexPage} />
+          <Route path="/work/:slug" component={CaseStudyPage} />
+          <Route path="/research" component={ResearchPage} />
+          <Route path="/leadership" component={LeadershipPage} />
+          <Route path="/writing" component={WritingPage} />
+          <Route path="/about" component={AboutPage} />
+          <Route path="/resume" component={ResumePage} />
+          <Route>{() => <NotFoundPage />}</Route>
+        </Switch>
+      </main>
 
-          {/* Switch to Text Portfolio */}
-          <button 
-            onClick={() => setViewMode("text")}
-            className="sketch-btn py-1.5 px-4 text-xs font-serif font-black bg-[#fce1e4] hover:bg-[#ffb3c6] text-[#2d2621] cursor-pointer"
-          >
-            <BookOpen className="w-4 h-4 text-[#2d2621]" />
-            <span>📖 Engineer's Diary</span>
-          </button>
-        </div>
-      )}
+      <SiteFooter />
 
-      {/* 4. 3D World Driving Controls Bar */}
-      {viewMode === "3d" && (
-        <div style={{
-          position: 'fixed',
-          bottom: '24px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          display: 'flex',
-          gap: '16px',
-          background: 'rgba(7, 11, 20, 0.75)',
-          backdropFilter: 'blur(16px)',
-          border: '1.5px solid rgba(255, 179, 198, 0.3)',
-          borderRadius: '20px',
-          padding: '10px 22px',
-          color: '#ffffff',
-          fontFamily: 'monospace',
-          fontSize: '13px',
-          pointerEvents: 'none',
-          boxShadow: '0 12px 40px rgba(0, 0, 0, 0.4)',
-          zIndex: 90,
-          alignItems: 'center'
-        }}>
-          <div style={{ marginRight: '4px', fontWeight: 'bold', color: '#ffb3c6' }}>🚗 DRIVE:</div>
-          <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-            <kbd style={{ background: 'rgba(255, 255, 255, 0.15)', padding: '2px 6px', borderRadius: '4px', border: '1px solid rgba(255,255,255,0.3)' }}>W A S D</kbd>
-            <span style={{ color: 'rgba(255,255,255,0.6)' }}>/</span>
-            <kbd style={{ background: 'rgba(255, 255, 255, 0.15)', padding: '2px 6px', borderRadius: '4px', border: '1px solid rgba(255,255,255,0.3)' }}>⬆️ ⬇️ ⬅️ ➡️</kbd>
-          </div>
-          <div style={{ width: '1px', height: '14px', background: 'rgba(255, 255, 255, 0.2)' }}></div>
-          <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-            <kbd style={{ background: 'rgba(255, 255, 255, 0.15)', padding: '2px 6px', borderRadius: '4px', border: '1px solid rgba(255,255,255,0.3)' }}>SPACE</kbd>
-            <span style={{ color: 'rgba(255,255,255,0.7)', fontSize: '11px' }}>Brake</span>
-          </div>
-          <div style={{ width: '1px', height: '14px', background: 'rgba(255, 255, 255, 0.2)' }}></div>
-          <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-            <kbd style={{ background: 'rgba(255, 255, 255, 0.15)', padding: '2px 6px', borderRadius: '4px', border: '1px solid rgba(255,255,255,0.3)' }}>R</kbd>
-            <span style={{ color: 'rgba(255,255,255,0.7)', fontSize: '11px' }}>Reset</span>
-          </div>
-        </div>
-      )}
-    </>
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+      />
+    </div>
+  );
+}
+
+export default function App() {
+  const routerBase = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <Router base={routerBase}>
+        <PortfolioShell />
+      </Router>
+    </MotionConfig>
   );
 }

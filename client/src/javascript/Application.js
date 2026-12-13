@@ -49,16 +49,23 @@ export default class Application
         this.config.cyberTruck = window.location.hash === '#cybertruck'
         this.config.touch = false
 
-        window.addEventListener('touchstart', () =>
+        this.touchStartHandler = () =>
         {
             this.config.touch = true
-            this.world.controls.setTouch()
+            if(this.world && this.world.controls)
+            {
+                this.world.controls.setTouch()
+            }
 
-            this.passes.horizontalBlurPass.strength = 1
-            this.passes.horizontalBlurPass.material.uniforms.uStrength.value = new THREE.Vector2(this.passes.horizontalBlurPass.strength, 0)
-            this.passes.verticalBlurPass.strength = 1
-            this.passes.verticalBlurPass.material.uniforms.uStrength.value = new THREE.Vector2(0, this.passes.verticalBlurPass.strength)
-        }, { once: true })
+            if(this.passes)
+            {
+                this.passes.horizontalBlurPass.strength = 1
+                this.passes.horizontalBlurPass.material.uniforms.uStrength.value = new THREE.Vector2(this.passes.horizontalBlurPass.strength, 0)
+                this.passes.verticalBlurPass.strength = 1
+                this.passes.verticalBlurPass.material.uniforms.uStrength.value = new THREE.Vector2(0, this.passes.verticalBlurPass.strength)
+            }
+        }
+        window.addEventListener('touchstart', this.touchStartHandler, { once: true })
     }
 
     /**
@@ -258,7 +265,7 @@ export default class Application
             }
         })
 
-        window.setInterval(() =>
+        this.title.interval = window.setInterval(() =>
         {
             this.title.position = Math.round(this.title.absolutePosition % this.title.width)
 
@@ -286,6 +293,19 @@ export default class Application
         this.time.off('tick')
         this.sizes.off('resize')
 
+        if(this.touchStartHandler)
+        {
+            window.removeEventListener('touchstart', this.touchStartHandler)
+        }
+        if(this.title && this.title.interval)
+        {
+            window.clearInterval(this.title.interval)
+            document.title = 'Mannat Goyal — AI/ML, Embedded & Systems Engineer'
+        }
+        if(this.world && this.world.controls && typeof this.world.controls.destructor === 'function')
+        {
+            this.world.controls.destructor()
+        }
         if(this.camera && this.camera.orbitControls)
         {
             this.camera.orbitControls.dispose()

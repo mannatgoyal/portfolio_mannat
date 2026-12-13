@@ -29,7 +29,7 @@ export default class Controls extends EventEmitter
         this.actions.brake = false
         this.actions.boost = false
 
-        document.addEventListener('visibilitychange', () =>
+        this.visibilityHandler = () =>
         {
             if(!document.hidden)
             {
@@ -40,7 +40,8 @@ export default class Controls extends EventEmitter
                 this.actions.brake = false
                 this.actions.boost = false
             }
-        })
+        }
+        document.addEventListener('visibilitychange', this.visibilityHandler)
     }
 
     setKeyboard()
@@ -659,6 +660,36 @@ export default class Controls extends EventEmitter
             this.touch.brake.$element.style.opacity = 1
             this.touch.forward.$element.style.opacity = 1
             this.touch.boost.$element.style.opacity = 1
+        }
+    }
+
+    destructor()
+    {
+        if(this.visibilityHandler)
+        {
+            document.removeEventListener('visibilitychange', this.visibilityHandler)
+        }
+        if(this.keyboard && this.keyboard.events)
+        {
+            document.removeEventListener('keydown', this.keyboard.events.keyDown)
+            document.removeEventListener('keyup', this.keyboard.events.keyUp)
+        }
+        if(this.touch)
+        {
+            const touchElements = [
+                this.touch.joystick?.$element,
+                this.touch.boost?.$element,
+                this.touch.forward?.$element,
+                this.touch.brake?.$element,
+                this.touch.backward?.$element,
+            ]
+            for(const el of touchElements)
+            {
+                if(el && el.parentNode)
+                {
+                    el.parentNode.removeChild(el)
+                }
+            }
         }
     }
 }

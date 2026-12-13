@@ -128,6 +128,7 @@ export function GrandGallery() {
       id: "car",
       code: "EX-05",
       title: "Team Fateh Digital Hub",
+      subtitle: "FORMULA STUDENT PORTAL // NEXT.JS & TELEMETRY",
       objective: "Engineered high-performance web telemetry and public digital portal for Thapar Institute's Formula Student electric racecar, communicating vehicle architecture, sub-system milestones, and real-time EV telemetry.",
       approach: "Built the official web platform for Team Fateh using Next.js and TailwindCSS, mapping out technical vehicle specifications across TUFF 17/18/19, team hierarchy, and season testing logs.",
       tech: "React - Next.js - TailwindCSS - Data Viz",
