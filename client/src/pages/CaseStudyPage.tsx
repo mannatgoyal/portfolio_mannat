@@ -398,7 +398,9 @@ export function CaseStudyPage() {
                     </button>
                   </div>
                   <figcaption className="p-3.5 text-xs text-[#4a4a52] border-t border-[#ddd6ca] space-y-1">
-                    <div>{asset.caption}</div>
+                    <div>
+                      <RichText text={asset.caption} />
+                    </div>
                     <div className="font-mono-tabular text-[11px] text-[#5c5c66]">
                       Source artifact: {asset.sourceRepo}
                     </div>
@@ -538,25 +540,38 @@ export function CaseStudyPage() {
               {sectionNum("evidence")} // Evidence, Benchmarks &amp; Validation
             </h2>
 
-            {evidenceAssets.length > 0 && (
+            {evidenceAssets.length > 0 && (() => {
+              const useTwoColGrid =
+                evidenceAssets.length > 1 &&
+                evidenceAssets.every(
+                  (a) => a.kind === "photo" || a.kind === "hardware-ui"
+                );
+              return (
               <div
                 className={`grid gap-4 ${
-                  evidenceAssets.every((a) => a.kind === "photo")
-                    ? "grid-cols-1 sm:grid-cols-2"
-                    : "grid-cols-1"
+                  useTwoColGrid ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"
                 }`}
               >
                 {evidenceAssets.map((asset) => {
                   const isPhoto = asset.kind === "photo";
+                  const isHardwareUi = asset.kind === "hardware-ui";
+                  const imgSizeClass = isPhoto
+                    ? "h-52 object-cover"
+                    : isHardwareUi && useTwoColGrid
+                      ? "h-52 object-contain bg-[#0e1014]"
+                      : "h-auto object-contain";
+                  const expandLabel = isPhoto
+                    ? "Expand Photo"
+                    : isHardwareUi
+                      ? "Expand Interface"
+                      : "Expand Figure";
                   return (
                     <figure key={asset.id} className="pub-card overflow-hidden bg-white flex flex-col">
                       <div className="bg-[#f7f4ee] p-2 sm:p-3 flex-1 flex flex-col justify-between">
                         <img
                           src={resolveAssetUrl(asset.src)}
                           alt={asset.alt}
-                          className={`w-full rounded border border-[#ddd6ca] ${
-                            isPhoto ? "h-52 object-cover" : "h-auto object-contain"
-                          }`}
+                          className={`w-full rounded border border-[#ddd6ca] ${imgSizeClass}`}
                           decoding="async"
                         />
                         <button
@@ -566,7 +581,7 @@ export function CaseStudyPage() {
                           className="mt-2 self-start inline-flex items-center gap-1.5 rounded border border-[#ddd6ca] bg-white px-2.5 py-1 font-mono-tabular text-[11px] font-semibold text-[#16161a] hover:border-[#16161a] cursor-pointer"
                         >
                           <Maximize2 className="w-3 h-3 text-[#c2410c]" aria-hidden="true" />
-                          <span>{isPhoto ? "Expand Photo" : "Expand Figure"}</span>
+                          <span>{expandLabel}</span>
                         </button>
                       </div>
                       <figcaption className="p-3.5 text-xs text-[#4a4a52] border-t border-[#ddd6ca] space-y-1">
@@ -581,7 +596,8 @@ export function CaseStudyPage() {
                   );
                 })}
               </div>
-            )}
+              );
+            })()}
 
             {/* Canonical Unmerged Experiment Matrix */}
             {study.experimentComparisonTable && (
