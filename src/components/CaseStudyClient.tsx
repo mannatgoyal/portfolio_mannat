@@ -89,8 +89,7 @@ export function CaseStudyClient() {
     Boolean(study.architectureNodes?.length) ||
     Boolean(study.engineeringDecisions?.length);
 
-  const hasImplementationSection =
-    Boolean(study.implementationModules?.length) || Boolean(study.codeOrProtocolSnippet);
+  const hasImplementationSection = Boolean(study.implementationModules?.length);
 
   const hasFutureOrArtifacts =
     Boolean(study.futureDevelopment?.length) || Boolean(study.supportingArtifacts?.length);
@@ -265,11 +264,6 @@ export function CaseStudyClient() {
                     </li>
                   ))}
                 </ul>
-                {study.problemStatement.threatOrScopeNote && (
-                  <p className="pt-2 border-t border-[#ddd6ca] font-mono-tabular text-[11px] text-[#4a4a52] leading-relaxed">
-                    <RichText text={study.problemStatement.threatOrScopeNote} />
-                  </p>
-                )}
               </div>
             )}
           </header>
@@ -481,10 +475,6 @@ export function CaseStudyClient() {
                         </div>
                         <AttributionBadge type={mod.attribution} />
                       </div>
-                      <div className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] text-[#4a4a52] bg-[#f7f4ee] border border-[#ddd6ca] rounded px-2 py-0.5 max-w-full overflow-x-auto">
-                        <FileCode2 className="w-3.5 h-3.5 text-[#0f766e] shrink-0" aria-hidden="true" />
-                        <span>{mod.fileOrModule}</span>
-                      </div>
                       <p className="text-xs sm:text-sm text-[#4a4a52] leading-relaxed">
                         <RichText text={mod.summary} />
                       </p>
@@ -497,24 +487,6 @@ export function CaseStudyClient() {
                       </ul>
                     </div>
                   ))}
-                </div>
-              )}
-
-              {study.codeOrProtocolSnippet && (
-                <div className="pub-card overflow-hidden bg-[#111317] text-[#f7f4ee] border-[#16161a]">
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#1b1f26] border-b border-[#2c313c]">
-                    <span className="font-mono-tabular text-xs font-semibold text-[#f7f4ee]">
-                      {study.codeOrProtocolSnippet.title.replace(/`/g, "")}
-                    </span>
-                    <span className="font-mono-tabular text-[11px] text-[#ddd6ca]">
-                      {study.codeOrProtocolSnippet.sourceFile}
-                    </span>
-                  </div>
-                  <div className="overflow-x-auto p-4" tabIndex={0} aria-label={study.codeOrProtocolSnippet.title}>
-                    <pre className="font-mono-tabular text-[11px] sm:text-xs leading-relaxed text-[#efeae0] whitespace-pre">
-                      <code>{study.codeOrProtocolSnippet.code}</code>
-                    </pre>
-                  </div>
                 </div>
               )}
             </section>
