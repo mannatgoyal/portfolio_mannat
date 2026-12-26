@@ -15,13 +15,12 @@ export default function LeadershipPage() {
         <div className="flex flex-wrap items-center gap-2">
           <AttributionBadge type="personally-contributed" />
           <AttributionBadge type="team-achievement" />
-          <EvidenceStatusBadge status="verified" />
         </div>
         <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#16161a]">
           Team Fateh — Engineering &amp; Team Leadership
         </h1>
         <p className="text-sm sm:text-base text-[#4a4a52] max-w-3xl">
-          {PROFILE.fatehRole} at Thapar Institute of Engineering &amp; Technology&apos;s Formula Student Electric program—transitioning 16 combustion seasons (TUFF 01–16) into electric builds (TUFF 17–19), leading 40–50 engineers against an INR 45L budget, contributing STM32/ESP32 DAQ telemetry, FB 2026 Cost Real Case (23.00/25), BPP (ReDrive &amp; Trackverse), initial Custom BMS R&amp;D (halted), and teamfateh.com.
+          {PROFILE.fatehRole} at Thapar Institute of Engineering &amp; Technology&apos;s Formula Student Electric program—transitioning from IC into electric racecar builds (TUFF 17–19), coordinating 40–50 engineers across 6 divisions alongside Electronics/DAQ work, competition Cost &amp; BPP events, and teamfateh.com.
         </p>
       </header>
 
@@ -31,10 +30,10 @@ export default function LeadershipPage() {
             PERSONAL LEADERSHIP · JAN 2026 – PRESENT
           </div>
           <h2 id="roles-heading" className="font-display font-bold text-xl text-[#16161a]">
-            Team Manager — Team Fateh (40–50 Engineers · ₹45L Budget)
+            Team Manager — Team Fateh (40–50 Engineers · 6 Divisions)
           </h2>
           <p className="text-sm text-[#4a4a52] leading-relaxed">
-            <RichText text="Lead 40–50 cross-functional engineers across 6 divisions (`Vehicle Dynamics`, `Aerodynamics`, `Powertrain & Thermal`, `Electronics`, `Data Acquisition`, `Structures`) against an INR 45L annual budget—coordinating design reviews, sponsor engagement, industry relations, procurement, alumni coordination, and Formula Bharat / SUPRA SAE operations." />
+            <RichText text="Lead 40–50 cross-functional engineers across 6 divisions (`Vehicle Dynamics`, `Aerodynamics`, `Powertrain & Thermal`, `Electronics`, `Data Acquisition`, `Structures`)—coordinating design reviews, sponsor relations, procurement, alumni coordination, and Formula Bharat / SUPRA SAE operations." />
           </p>
         </div>
 
@@ -46,7 +45,7 @@ export default function LeadershipPage() {
             Electronics &amp; Data Acquisition Engineer
           </h2>
           <p className="text-sm text-[#4a4a52] leading-relaxed">
-            <RichText text="Worked on STM32/ESP32 sensor integration, real-time EV telemetry, and cross-subteam debugging through the IC-to-EV shift (`TUFF 16 -> 17 -> 18`). Also led the FB 2026 ISA-95 Cost Real Case (`23.00/25`), contributed to BPP (`ReDrive` & `Trackverse`) and initial Custom BMS R&D (halted prior to fabrication), and built `teamfateh.com` features." />
+            <RichText text="Worked on STM32/ESP32 sensor integration, real-time EV telemetry, and cross-subteam debugging through our electric transition. Also contributed to the FB 2026 Cost & Manufacturing Real Case (`23.00/25`), Formula Student BPP events, early BMS R&D exploration, and `teamfateh.com`." />
           </p>
         </div>
       </section>
@@ -64,12 +63,12 @@ export default function LeadershipPage() {
           <div className="pub-card p-4 space-y-1.5 border-l-4 border-l-[#0f766e]">
             <div className="font-mono-tabular text-xs font-bold text-[#0f766e]">SUPRA SAE 2026 (TUFF 18)</div>
             <p className="text-sm font-semibold text-[#16161a]">Overall EV P3 · Cost P1 · EDR P2 · BPP (EV) P2</p>
-            <p className="text-xs text-[#4a4a52]">Cleared Accumulator &amp; Mechanical TI; halted at brake test and did not progress to dynamic events.</p>
+            <p className="text-xs text-[#4a4a52]">Cleared Accumulator &amp; Mechanical technical inspections and placed across overall and static events.</p>
           </div>
           <div className="pub-card p-4 space-y-1.5 border-l-4 border-l-[#c2410c]">
             <div className="font-mono-tabular text-xs font-bold text-[#c2410c]">Formula Bharat 2026 (E04)</div>
             <p className="text-sm font-semibold text-[#16161a]">Cost 75.30/100 · Real Case 23.00/25</p>
-            <p className="text-xs text-[#4a4a52]">Cleared Accumulator TI &amp; Mechanical TI; ISA-95 digital-manufacturing case scenario scored 23.00/25.</p>
+            <p className="text-xs text-[#4a4a52]">Cleared Accumulator &amp; Mechanical TI and scored 23.00/25 in the Cost Real Case event.</p>
           </div>
           <div className="pub-card p-4 space-y-1.5 border-l-4 border-l-[#1d4ed8]">
             <div className="font-mono-tabular text-xs font-bold text-[#1d4ed8]">SUPRA SAE 2025 (TUFF 17)</div>

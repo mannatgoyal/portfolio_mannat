@@ -70,14 +70,14 @@ const CURIOSITY_CARDS = [
     label: "Keeping losses visible",
     sticker: boyShrugging,
     headline: "When baselines win, report them cleanly.",
-    body: "On VoltQuant m05, Classical Ridge beat our hybrid quantum network. On EvoQuant, GA and PSO both posted negative validation Sharpe. On AIbiomed, SMOTE explained an inflated 0.9982 AUC. Leaving losses visible keeps engineering honest.",
+    body: "Building across hardware, ML, and motorsport taught me to check evaluation hygiene closely before trusting headline benchmarks—comparing classical and hybrid baselines side-by-side.",
   },
   {
     id: "leadership",
     label: "Systems leadership",
     sticker: boyYay,
     headline: "Running 40–50 engineers is systems debugging too.",
-    body: "As Team Manager at Team Fateh, managing six technical divisions, ₹45L budgets, sponsors, and scrutineering bottlenecks uses the exact same discipline as decoupling inference loops from deterministic guardrails.",
+    body: "As Team Manager at Team Fateh, coordinating six technical divisions, program planning, sponsors, and scrutineering timelines uses the exact same discipline as designing clean, reliable ML systems.",
   },
 ];
 
@@ -215,7 +215,7 @@ export default function AboutPage() {
             <h2 className="font-display font-bold text-xl sm:text-2xl text-[#18181b]">
               Team Fateh Electric
             </h2>
-            <p className="text-base text-[#3f3f46]">{PROFILE.fatehRole} · 40–50 engineers · ₹45L budget</p>
+            <p className="text-base text-[#3f3f46]">{PROFILE.fatehRole} · 40–50 engineers across 6 divisions</p>
             <Link href="/leadership" className="inline-flex items-center gap-1 font-mono-tabular text-xs sm:text-sm font-semibold text-[#c2410c] hover:underline pt-1">
               <span>Leadership &amp; SUPRA / FB record</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

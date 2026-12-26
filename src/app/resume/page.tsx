@@ -69,7 +69,7 @@ const LENSES: ResumeLens[] = [
     label: "Leadership & Product",
     accent: "#92400e",
     mascot: boyShrugging,
-    note: "Highlighting Team Manager scope (40–50 engineers, INR 45L budget) & Industry 4.0 case.",
+    note: "Highlighting Team Manager scope (40–50 engineers across 6 divisions) & Formula Student engineering.",
   },
 ];
 
@@ -218,7 +218,7 @@ const SKILL_GROUPS: SkillGroup[] = [
 const AWARDS = [
   {
     event: "SUPRA SAE 2026 (TUFF 18)",
-    result: "Overall EV P3 · Cost P1 · Eng. Design P2 · BPP (EV) P2 (TI cleared; stopped at brake test)",
+    result: "Overall EV P3 · Cost P1 · Eng. Design P2 · BPP (EV) P2",
     color: "#0f766e",
   },
   {
@@ -556,7 +556,7 @@ export default function ResumePage() {
                   40–50 engineers
                 </span>
                 <span className="px-2.5 py-1 rounded-full bg-[#18181b]/8 text-[#18181b] font-semibold">
-                  INR 45L budget
+                  6 Technical Divisions
                 </span>
                 <span className="px-2.5 py-1 rounded-full bg-[#92400e]/12 text-[#92400e] font-semibold">
                   ISA95 Industry 4.0 case
@@ -565,10 +565,10 @@ export default function ResumePage() {
 
               <ul className="list-disc pl-5 text-sm sm:text-base text-[#3f3f46] space-y-2 leading-relaxed">
                 <li>
-                  Lead a <strong>40–50 member</strong> cross-functional EV engineering team against an <strong>INR 45L</strong> budget across 6 technical divisions.
+                  Lead a <strong>40–50 member</strong> cross-functional EV engineering team across 6 technical divisions.
                 </li>
                 <li>
-                  Coordinate sponsor engagement, industry relations, procurement, alumni engagement, design reviews, and Formula Bharat / SUPRA competition operations, plus led the ISA-95 Formula Bharat Real Case (<strong>23.00 / 25</strong>).
+                  Coordinate sponsor engagement, industry relations, procurement, alumni engagement, design reviews, and Formula Bharat / SUPRA competition operations, plus led the FB Cost Real Case (<strong>23.00 / 25</strong>).
                 </li>
               </ul>
             </motion.article>
@@ -609,7 +609,7 @@ export default function ResumePage() {
                   Designed an edge/cloud digital-manufacturing architecture (<strong>SolidWorks, Infor PLM/ERP/MES, AWS edge</strong>) modelling automated BOM sync, procurement controls and edge-based quality interlocks.
                 </li>
                 <li>
-                  Team results: <strong>SUPRA SAE 2026</strong> – Overall EV P3, Cost P1, Engineering Design P2, BPP (EV) P2 (TI cleared; stopped at brake test); <strong>FB 2026</strong> – 75.30/100 Cost (23/25 Real Case); <strong>SUPRA SAE 2025</strong> – EV P3, 1st Design; <strong>FB 2025</strong> – Top 10 &amp; Design Finalist; <strong>Pi-EV 2024</strong> – Procurement Winner.
+                  Team results: <strong>SUPRA SAE 2026</strong> – Overall EV P3, Cost P1, Engineering Design P2, BPP (EV) P2; <strong>FB 2026</strong> – 75.30/100 Cost (23/25 Real Case); <strong>SUPRA SAE 2025</strong> – EV P3, 1st Design; <strong>FB 2025</strong> – Top 10 &amp; Design Finalist; <strong>Pi-EV 2024</strong> – Procurement Winner.
                 </li>
               </ul>
             </motion.article>

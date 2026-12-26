@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { CASE_STUDIES, CATEGORY_META } from "@/data/portfolioData";
 import type { AttributionType, VisualAsset } from "@/types/portfolio";
-import { AttributionBadge, EvidenceStatusBadge } from "@/components/AttributionBadge";
+import { AttributionBadge } from "@/components/AttributionBadge";
 import { RichText } from "@/components/RichText";
 import { VoltQuantHldDiagram } from "@/components/VoltQuantHldDiagram";
 import {
@@ -96,13 +96,13 @@ export function CaseStudyClient() {
     Boolean(study.futureDevelopment?.length) || Boolean(study.supportingArtifacts?.length);
 
   const sections = [
-    { id: "overview", label: "Problem & Context" },
-    { id: "attribution", label: "Role & Team" },
-    ...(hasArchitectureSection ? [{ id: "architecture", label: "Architecture & Decisions" }] : []),
+    { id: "overview", label: "Overview" },
+    { id: "attribution", label: "Role & Contributions" },
+    ...(hasArchitectureSection ? [{ id: "architecture", label: "Architecture" }] : []),
     ...(hasImplementationSection ? [{ id: "implementation", label: "Implementation" }] : []),
-    { id: "evidence", label: "Evidence & Results" },
-    { id: "limitations", label: "Challenges & Limits" },
-    ...(hasFutureOrArtifacts ? [{ id: "future", label: "Future & Artifacts" }] : []),
+    { id: "evidence", label: "Outcomes & Visuals" },
+    { id: "limitations", label: "Takeaways" },
+    ...(study.futureDevelopment?.length ? [{ id: "future", label: "Next Steps" }] : []),
     ...(related.length > 0 ? [{ id: "related", label: "Related Work" }] : []),
   ].map((s, idx) => ({
     ...s,
@@ -165,9 +165,8 @@ export function CaseStudyClient() {
           <header id="overview" className="space-y-4 border-b border-[#ddd6ca] pb-6 scroll-mt-24">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-mono-tabular text-[11px] uppercase px-2 py-0.5 rounded bg-[#efece4] text-[#16161a] font-semibold">
-                {study.template} template
+                {study.template}
               </span>
-              <EvidenceStatusBadge status={study.evidenceStatus} />
               <span className="font-mono-tabular text-xs text-[#5c5c66]">{study.timeframe}</span>
             </div>
 
@@ -188,10 +187,10 @@ export function CaseStudyClient() {
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ddd6ca] pb-2">
                   <span className="font-mono-tabular text-[11px] font-bold uppercase tracking-wider text-[#c2410c]">
-                    Project at a Glance
+                    Project Snapshot
                   </span>
                   <span className="font-mono-tabular text-[11px] text-[#5c5c66]">
-                    Verified Scope &amp; Attribution Summary
+                    Role &amp; Headline Outcomes
                   </span>
                 </div>
 
@@ -222,10 +221,10 @@ export function CaseStudyClient() {
                   </div>
                 </dl>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pt-1">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-1">
                   <div className="space-y-1">
                     <div className="font-mono-tabular text-[10px] font-bold uppercase text-[#0f766e]">
-                      Personal Contributions
+                      My Contributions
                     </div>
                     <ul className="list-disc pl-4 text-[#4a4a52] space-y-1">
                       {study.projectAtAGlance.personalContributions.map((item, idx) => (
@@ -237,22 +236,10 @@ export function CaseStudyClient() {
                   </div>
                   <div className="space-y-1">
                     <div className="font-mono-tabular text-[10px] font-bold uppercase text-[#1d4ed8]">
-                      Validated Outcomes
+                      Key Outcomes
                     </div>
                     <ul className="list-disc pl-4 text-[#4a4a52] space-y-1">
                       {study.projectAtAGlance.validatedOutcomes.map((item, idx) => (
-                        <li key={idx} className="leading-snug">
-                          <RichText text={item} />
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="space-y-1">
-                    <div className="font-mono-tabular text-[10px] font-bold uppercase text-[#9a3412]">
-                      Remaining Limitations
-                    </div>
-                    <ul className="list-disc pl-4 text-[#4a4a52] space-y-1">
-                      {study.projectAtAGlance.remainingLimitations.map((item, idx) => (
                         <li key={idx} className="leading-snug">
                           <RichText text={item} />
                         </li>
@@ -533,11 +520,22 @@ export function CaseStudyClient() {
             </section>
           )}
 
-          {/* 05 Evidence, Benchmarks & Validation */}
+          {/* 05 Outcomes & Visual Proof */}
           <section id="evidence" className="space-y-5 scroll-mt-24">
             <h2 className="font-display text-xl font-bold text-[#16161a]">
-              {sectionNum("evidence")} // Evidence, Benchmarks &amp; Validation
+              {sectionNum("evidence")} // Outcomes &amp; Visual Proof
             </h2>
+
+            {study.headlineStat && (
+              <div className="pub-card bg-[#f7f4ee] p-4 flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono-tabular text-xs uppercase text-[#5c5c66]">
+                  {study.headlineStat.label}
+                </span>
+                <span className="font-display text-lg font-bold text-[#16161a]">
+                  {study.headlineStat.value}
+                </span>
+              </div>
+            )}
 
             {evidenceAssets.length > 0 && (() => {
               const useTwoColGrid =
@@ -583,13 +581,8 @@ export function CaseStudyClient() {
                           <span>{expandLabel}</span>
                         </button>
                       </div>
-                      <figcaption className="p-3.5 text-xs text-[#4a4a52] border-t border-[#ddd6ca] space-y-1">
-                        <div>
-                          <RichText text={asset.caption} />
-                        </div>
-                        <div className="font-mono-tabular text-[11px] text-[#5c5c66]">
-                          Source artifact: {asset.sourceRepo}
-                        </div>
+                      <figcaption className="p-3.5 text-xs text-[#4a4a52] border-t border-[#ddd6ca]">
+                        <RichText text={asset.caption} />
                       </figcaption>
                     </figure>
                   );
@@ -598,214 +591,21 @@ export function CaseStudyClient() {
               );
             })()}
 
-            {/* Canonical Unmerged Experiment Matrix */}
-            {study.experimentComparisonTable && (
-              <div id="canonical-table" className="space-y-2.5">
-                <h3 className="font-display text-base font-bold text-[#16161a]">
-                  Canonical Experiment Tracks (Unmerged Tracks &amp; Hardware Benchmarks)
-                </h3>
-                {study.experimentNonComparabilityNote && (
-                  <div className="p-3 rounded-lg bg-[#fff3eb] border border-[#c2410c]/35 text-xs text-[#9a3412] leading-relaxed">
-                    <strong className="font-semibold">Non-Comparability Notice:</strong>{" "}
-                    <RichText text={study.experimentNonComparabilityNote} />
-                  </div>
-                )}
-                <div
-                  className="pub-card overflow-x-auto"
-                  tabIndex={0}
-                  aria-label="Canonical experiment comparison table"
-                >
-                  <table className="w-full min-w-[600px] text-left border-collapse text-xs">
-                    <thead>
-                      <tr className="bg-[#efece4] border-b border-[#ddd6ca] font-mono-tabular text-[#4a4a52]">
-                        <th className="p-3">Track &amp; Architecture</th>
-                        <th className="p-3">Qubits</th>
-                        <th className="p-3">Dataset / Split</th>
-                        <th className="p-3">Verified Metrics</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#ddd6ca]">
-                      {study.experimentComparisonTable.map((row) => (
-                        <tr key={row.trackId} className="align-top">
-                          <td className="p-3 space-y-1">
-                            <div className="font-semibold text-[#16161a]">{row.architecture}</div>
-                            <div className="font-mono-tabular text-[11px] text-[#5c5c66]">
-                              {row.sourceFile}
-                            </div>
-                            {row.discrepancyFlag && (
-                              <div className="text-[11px] text-[#9a3412] bg-[#fff3eb] p-1.5 rounded border border-[#c2410c]/30">
-                                {row.discrepancyFlag}
-                              </div>
-                            )}
-                          </td>
-                          <td className="p-3 font-mono-tabular whitespace-nowrap">
-                            {row.qubits || "—"}
-                          </td>
-                          <td className="p-3 text-[#4a4a52]">
-                            <div>{row.dataset}</div>
-                            <div className="font-mono-tabular text-[11px] text-[#5c5c66]">
-                              {row.splitProtocol}
-                            </div>
-                          </td>
-                          <td className="p-3 space-y-1 font-mono-tabular">
-                            {row.reportedMetrics.map((m) => (
-                              <div key={m.label}>
-                                <span className="text-[#5c5c66]">{m.label}: </span>
-                                <span className="font-bold text-[#16161a]">{m.value}</span>
-                              </div>
-                            ))}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-
-            {/* Additional Structured Quantitative Tables */}
-            {study.dataTables &&
-              study.dataTables.map((table) => (
-                <div key={table.id} className="space-y-2">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="font-display text-base font-bold text-[#16161a]">
-                      <RichText text={table.title} />
-                    </h3>
-                    <span className="font-mono-tabular text-[11px] text-[#5c5c66]">
-                      {table.sourceFile}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#4a4a52]">
-                    <RichText text={table.caption} />
-                  </p>
-                  <div
-                    className="pub-card overflow-x-auto"
-                    tabIndex={0}
-                    aria-label={table.title}
-                  >
-                    <table className="w-full min-w-[540px] text-left border-collapse text-xs">
-                      <thead>
-                        <tr className="bg-[#efece4] border-b border-[#ddd6ca] font-mono-tabular text-[#4a4a52]">
-                          {table.headers.map((h) => (
-                            <th key={h} className="p-2.5 sm:p-3 whitespace-nowrap">
-                              {h}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#ddd6ca]">
-                        {table.rows.map((row, rIdx) => (
-                          <tr key={rIdx} className="align-top">
-                            {row.map((cell, cIdx) => (
-                              <td
-                                key={cIdx}
-                                className={`p-2.5 sm:p-3 ${
-                                  cIdx === 0
-                                    ? "font-semibold text-[#16161a]"
-                                    : "font-mono-tabular text-[#4a4a52]"
-                                }`}
-                              >
-                                <RichText text={cell} />
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              ))}
-
-            {/* Verification Matrix */}
-            <div className="space-y-2">
-              <h3 className="font-display text-base font-bold text-[#16161a]">
-                Claim-by-Claim Verification Matrix
-              </h3>
-              <div
-                className="pub-card overflow-x-auto"
-                tabIndex={0}
-                aria-label="Claim verification matrix"
-              >
-                <table className="w-full min-w-[540px] text-left border-collapse text-xs">
-                  <thead>
-                    <tr className="bg-[#efece4] border-b border-[#ddd6ca] font-mono-tabular text-[#4a4a52]">
-                      <th className="p-3">Claim</th>
-                      <th className="p-3">Source</th>
-                      <th className="p-3">Attribution</th>
-                      <th className="p-3">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#ddd6ca]">
-                    {study.evidenceMatrix.map((ev) => (
-                      <tr key={ev.id} className="align-top">
-                        <td className="p-3 text-[#16161a]">
-                          <RichText text={ev.claim} />
-                        </td>
-                        <td className="p-3 font-mono-tabular text-[#4a4a52]">
-                          <RichText text={ev.evidenceSource} />
-                        </td>
-                        <td className="p-3">
-                          <AttributionBadge type={ev.attribution} />
-                        </td>
-                        <td className="p-3">
-                          <EvidenceStatusBadge confidence={ev.confidence} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+            <div className="pub-card bg-[#f7f4ee] p-4 text-xs text-[#4a4a52] leading-relaxed">
+              Full experimental sweeps, configuration scripts, and detailed internal documentation are kept private on purpose and shared selectively during interviews.
             </div>
           </section>
 
-          {/* 06 Challenges, Limitations & Lessons */}
+          {/* 06 Takeaways & Scope */}
           <section id="limitations" className="space-y-4 scroll-mt-24">
             <h2 className="font-display text-xl font-bold text-[#16161a]">
-              {sectionNum("limitations")} // Challenges, Limitations &amp; Lessons
+              {sectionNum("limitations")} // Key Takeaways &amp; Scope
             </h2>
-
-            {study.challengesAndDebugging && study.challengesAndDebugging.length > 0 && (
-              <div className="space-y-3">
-                {study.challengesAndDebugging.map((item) => (
-                  <div key={item.id} className="pub-card p-4 space-y-2">
-                    <div className="flex items-start gap-2">
-                      <Wrench className="w-4 h-4 text-[#c2410c] shrink-0 mt-0.5" aria-hidden="true" />
-                      <h3 className="font-display text-sm font-bold text-[#16161a]">
-                        {item.challenge}
-                      </h3>
-                    </div>
-                    <div className="text-xs text-[#4a4a52] pl-6 space-y-1">
-                      <p>
-                        <strong className="text-[#16161a]">Root Cause:</strong>{" "}
-                        <RichText text={item.rootCause} />
-                      </p>
-                      <p>
-                        <strong className="text-[#0f766e]">Resolution / Lesson:</strong>{" "}
-                        <RichText text={item.resolutionOrLesson} />
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div className="pub-card p-4 space-y-2">
-              <div className="font-mono-tabular text-[11px] font-bold uppercase text-[#5c5c66]">
-                Explicit Scope Boundaries &amp; Limitations
-              </div>
-              <ul className="list-disc pl-5 space-y-1.5 text-sm text-[#4a4a52]">
-                {study.limitations.map((lim, i) => (
-                  <li key={i} className="leading-relaxed">
-                    <RichText text={lim} />
-                  </li>
-                ))}
-              </ul>
-            </div>
 
             {study.lessonsLearned && study.lessonsLearned.length > 0 && (
               <div className="pub-card bg-[#f7f4ee] p-4 space-y-2">
                 <div className="font-mono-tabular text-[11px] font-bold uppercase text-[#0f766e]">
-                  Engineering Lessons Learned
+                  Key Takeaways
                 </div>
                 <ul className="list-disc pl-5 space-y-1.5 text-sm text-[#16161a]">
                   {study.lessonsLearned.map((lesson, i) => (
@@ -818,53 +618,22 @@ export function CaseStudyClient() {
             )}
           </section>
 
-          {/* 07 Future Development & Supporting Artifacts */}
-          {hasFutureOrArtifacts && (
+          {/* 07 Next Steps */}
+          {study.futureDevelopment && study.futureDevelopment.length > 0 && (
             <section id="future" className="space-y-4 scroll-mt-24">
               <h2 className="font-display text-xl font-bold text-[#16161a]">
-                {sectionNum("future")} // Future Development &amp; Supporting Materials
+                {sectionNum("future")} // Next Steps
               </h2>
-
-              {study.futureDevelopment && study.futureDevelopment.length > 0 && (
-                <div className="pub-card p-4 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <AttributionBadge type="future-work" />
-                    <span className="font-mono-tabular text-[11px] text-[#5c5c66]">
-                      Not yet implemented
-                    </span>
-                  </div>
-                  <ul className="list-disc pl-5 space-y-1.5 text-sm text-[#4a4a52]">
-                    {study.futureDevelopment.map((item, i) => (
-                      <li key={i} className="leading-relaxed">
-                        <RichText text={item} />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {study.supportingArtifacts && study.supportingArtifacts.length > 0 && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {study.supportingArtifacts.map((art) => (
-                    <div key={art.label} className="pub-card bg-[#f7f4ee] p-3.5 space-y-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-display text-xs font-bold text-[#16161a]">
-                          {art.label}
-                        </span>
-                        <span className="font-mono-tabular text-[10px] uppercase px-1.5 py-0.5 rounded bg-white border border-[#ddd6ca] text-[#4a4a52]">
-                          {art.kind}
-                        </span>
-                      </div>
-                      <div className="font-mono-tabular text-[11px] text-[#0f766e] break-all">
-                        {art.pathOrUrl}
-                      </div>
-                      <p className="text-xs text-[#4a4a52]">
-                        <RichText text={art.note} />
-                      </p>
-                    </div>
+              <div className="pub-card p-4 space-y-2">
+                <AttributionBadge type="future-work" />
+                <ul className="list-disc pl-5 space-y-1.5 text-sm text-[#4a4a52]">
+                  {study.futureDevelopment.map((item, i) => (
+                    <li key={i} className="leading-relaxed">
+                      <RichText text={item} />
+                    </li>
                   ))}
-                </div>
-              )}
+                </ul>
+              </div>
             </section>
           )}
 

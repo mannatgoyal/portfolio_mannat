@@ -101,7 +101,7 @@ export function AutonomousMlArchitectureDiagram() {
   return (
     <InteractiveNodeDiagram
       figureLabel="FIG 2.1 // BOUNDED ORCHESTRATOR -> MCP -> MLFLOW ARCHITECTURE"
-      sourceNote="Source: Research Helper/docs/architecture.md"
+      sourceNote="High-level system architecture"
       groupLabel="Autonomous ML Research Lab architecture layers"
       defaultSelectedId="mcp"
       nodes={[
@@ -109,37 +109,37 @@ export function AutonomousMlArchitectureDiagram() {
           id: "orch",
           step: "LAYER 1",
           name: "Bounded Orchestrator",
-          badge: "15 calls / 10 iters / 3 errs",
+          badge: "Hard Call & Retry Caps",
           component: "ResearchPlanner + EvidenceComparator",
           detail:
-            "Rule-based planner parses comparative research questions into ResearchPlan steps. BudgetConfig enforces hard loop/error caps. EvidenceComparator extracts numbers strictly from ToolCallRecord outputs (marking missing metrics UNAVAILABLE).",
+            "Rule-based planner parses natural-language hypotheses into structured experiment steps, enforces bounded loop budgets, and grounds metrics strictly in verified tool outputs.",
         },
         {
           id: "mcp",
           step: "LAYER 2",
           name: "MCP Security Boundary",
-          badge: "8 typed tools · No HIGH_RISK",
+          badge: "8 Typed Tools · Tiered Access",
           component: "MCPServer('autonomous-ml-lab')",
           detail:
-            "Official Python MCP SDK over stdio validates extra='forbid' Pydantic schemas, blocks '..' path traversal, enforces READ_ONLY vs SAFE_WRITE permission tiers, and writes secret-redacted AuditRecord entries to logs/mcp_audit.jsonl.",
+            "Uses strict Pydantic validation, path-traversal blocking, separated READ_ONLY vs SAFE_WRITE permission tiers, and secret-redacted audit logging.",
         },
         {
           id: "ml",
           step: "LAYER 3",
           name: "Deterministic ML Engine",
-          badge: "Zero LLM / Leakage Guarded",
-          component: "ml/ (LR, RF, XGBoost, Torch MLP)",
+          badge: "Split-Isolated Pipelines",
+          component: "LR, RF, XGBoost & Torch MLP",
           detail:
-            "Computes SHA-256 dataset & split fingerprints (train/val/test), fits ColumnTransformer strictly on train_df, locks n_jobs=1 for deterministic runs, and benchmarks p50/p90/p95/p99 latency via time.perf_counter_ns() with GC paused.",
+            "Fingerprints dataset/split lineage, fits preprocessing strictly inside training splits, and captures reproducible latency & evaluation statistics.",
         },
         {
           id: "serve",
           step: "LAYER 4",
           name: "Parent/Child Lineage & Serving",
-          badge: "FastAPI · HTTP 422 checks",
+          badge: "MLflow + FastAPI",
           component: "MLflowTracker + ModelLoader",
           detail:
-            "Parent MLflow run stores preprocessing/pipeline.joblib, hashes, and git_commit; child runs store per-model weights. FastAPI ModelLoader resolves parent_run_id at inference time so serving uses the exact training transform.",
+            "Links preprocessing artifacts and model weights via parent/child MLflow runs so inference serving stays consistent with training transforms.",
         },
       ]}
     />
@@ -149,46 +149,46 @@ export function AutonomousMlArchitectureDiagram() {
 export function AIbiomedPipelineDiagram() {
   return (
     <InteractiveNodeDiagram
-      figureLabel="FIG 3.1 // MULTIMODAL CLINICAL + BIOBERT FUSION & AUDIT"
-      sourceNote="Source: AIbiomed/docs/ARCHITECTURE.md & METHODOLOGY.md"
+      figureLabel="FIG 3.1 // MULTIMODAL CLINICAL + BIOBERT FUSION"
+      sourceNote="High-level clinical NLP + biomarker pipeline"
       groupLabel="AIbiomed multimodal pipeline stages"
       defaultSelectedId="fusion"
       nodes={[
         {
           id: "clin",
           step: "STAGE 1",
-          name: "Clinical Feature Flow",
-          badge: "1,659 rows -> 37 features",
-          component: "KNN (k=5) + MinMax + ANOVA",
+          name: "Clinical Biomarker Flow",
+          badge: "37 Selected Features",
+          component: "KNN Imputation + Scaling + ANOVA",
           detail:
-            "Drops non-predictive IDs from Chronic_Kidney_Dsease_data.csv (54 raw columns), selects top 37 variables (Serum Creatinine, eGFR, BUN, Proteinuria, BP), imputes missingness via KNN k=5, and scales to [0, 1] inside train splits.",
+            "Processes structured renal and metabolic clinical indicators inside leak-free per-fold preprocessing pipelines.",
         },
         {
           id: "nlp",
           step: "STAGE 2",
           name: "BioBERT v1.1 Text Encoder",
-          badge: "768-dim -> 16 PCA (89.4% var)",
+          badge: "Dimensionality-Reduced Embeddings",
           component: "dmis-lab/biobert-v1.1",
           detail:
-            "Encodes patient clinical vignettes and drug monograph text using attention-weighted mean pooling over 128 WordPiece tokens, caches 768-dim embeddings, and compresses to 16 PCA dimensions to prevent small-N overfitting.",
+            "Encodes unstructured drug-label and clinical context using BioBERT v1.1 embeddings compressed with PCA to fit tabular cohorts cleanly.",
         },
         {
           id: "fusion",
           step: "STAGE 3",
-          name: "53-Dim Fusion & Classifiers",
-          badge: "5-Fold AUC 0.8227 ± 0.0411",
-          component: "LogReg vs RF vs XGBoost + SHAP",
+          name: "Multimodal Fusion & XGBoost",
+          badge: "5-Fold CV AUC 0.8227 ± 0.0411",
+          component: "XGBoost + SHAP Interpretability",
           detail:
-            "Concatenates 37 clinical + 16 BioBERT PCA dims (53 dims). On clean Seed-42 80/20, BioBERT lifts XGBoost AUC from 0.7576 -> 0.7828, though class-weighted Logistic Regression achieves higher Balanced Accuracy (76.59% vs 58.77%).",
+            "Combines clinical biomarkers with BioBERT representations and explains predictions with SHAP feature attribution.",
         },
         {
           id: "audit",
           step: "STAGE 4",
-          name: "Leakage Reconciliation Audit",
-          badge: "Explains 0.9982 & 100% flags",
-          component: "historical_verification_table.csv",
+          name: "Out-of-Fold Validation Discipline",
+          badge: "Leak-Free Evaluation",
+          component: "Stratified Cross-Validation",
           detail:
-            "Proves prior 96.00% / 0.9982 AUC figures stemmed from pre-split SMOTE leakage across the 91.86% positive cohort, and flags Cohort 2 (1,500 rows) 100.0% binary nephrotoxicity as drug-monograph target leakage.",
+            "Maintains strict train/validation fold separation for resampling, encoding, and scaling so reported ROC-AUC reflects out-of-sample generalization.",
         },
       ]}
     />
@@ -198,8 +198,8 @@ export function AIbiomedPipelineDiagram() {
 export function TeamFatehSystemDiagram() {
   return (
     <InteractiveNodeDiagram
-      figureLabel="FIG 4.1 // TEAM FATEH EV PROGRESSION & ROLE BOUNDARIES"
-      sourceNote="Source: team_current.json & cars/page.tsx"
+      figureLabel="FIG 4.1 // TEAM FATEH EV PROGRESSION & ROLE OVERVIEW"
+      sourceNote="Formula Student EV program milestones"
       groupLabel="Team Fateh vehicles and organizational streams"
       defaultSelectedId="mgr"
       nodes={[
@@ -207,37 +207,37 @@ export function TeamFatehSystemDiagram() {
           id: "tuff17",
           step: "2024–25",
           name: "TUFF 17 (First EV Platform)",
-          badge: "SUPRA SAE '25 2nd Runner-Up EV",
-          component: "Emrax 228 · 285.6V Accumulator",
+          badge: "SUPRA SAE '25 EV P3",
+          component: "Emrax 228 · EV Transition",
           detail:
-            "Marked Team Fateh's electric transition after 15+ IC seasons. Team earned Pi-EV 2024 Best Procurement Strategy Winner, Formula Bharat 2025 Top 10 Overall & Design Finalist, and SUPRA SAE 2025 2nd Runner-Up (EV Overall).",
+            "Marked Team Fateh's electric transition after 15+ IC seasons. Team earned Pi-EV 2024 Best Procurement Strategy Winner, FB '25 Top 10 & Design Finalist, and SUPRA SAE 2025 EV P3.",
         },
         {
           id: "tuff18",
           step: "2025–26",
           name: "TUFF 18 & DAQ Engineering",
-          badge: "Accum. & Mech. TI Cleared",
+          badge: "SUPRA '26 EV P3 · Cost P1",
           component: "STM32 / ESP32 DAQ & Integration",
           detail:
-            "Served as Electronics & DAQ Engineer working on STM32/ESP32 sensor integration and vehicle telemetry. Team cleared Accumulator TI & Mechanical TI at Formula Bharat 2026 & SUPRA SAE 2026, and scored 23.00 / 25 in the FB26 Cost Real Case.",
+            "Worked on Electronics & DAQ sensor integration and vehicle telemetry. Team earned SUPRA SAE '26 Overall EV P3, Cost P1, EDR P2 & BPP P2, plus FB '26 Cost Real Case 23.00/25.",
         },
         {
           id: "mgr",
           step: "2026–27",
-          name: "Team Manager & TUFF 19",
-          badge: "40–50 Engineers · INR 45L",
+          name: "Team Manager & Operations",
+          badge: "40–50 Engineers · 6 Divisions",
           component: "Mannat Goyal · Team Manager",
           detail:
-            "Stepped into executive Team Manager role for Season 2026–27 alongside Captain Niladri Chakraborty, Vice Captain Anirudh Tanikella, and Technical Directors Dravin Chawla & Aditya Sood—leading 40–50 engineers against an INR 45L budget.",
+            "Managing cross-functional operations across six technical and management divisions—coordinating schedules, sponsors, alumni engagement, and competition readiness.",
         },
         {
           id: "digital",
-          step: "BPP & COST",
-          name: "Cost Real Case, BPP & BMS R&D",
-          badge: "FB26 23/25 · ReDrive & Web",
-          component: "ISA-95 · ReDrive · teamfateh.com",
+          step: "COST & BPP",
+          name: "Cost Case, BPP & Web Portal",
+          badge: "FB '26 23/25 · teamfateh.com",
+          component: "Cost Event · BPP · Next.js Portal",
           detail:
-            "Designed the ISA-95/Infor/Python-Edge Cost Real Case (23.00/25 score), framed BPP commercialization (ReDrive Motion/Stride/Fusion & Trackverse), explored initial Custom BMS R&D (halted right now), and shipped teamfateh.com.",
+            "Contributed to the Formula Bharat Cost & Manufacturing Real Case, Business Plan presentations, early BMS architecture exploration, and co-built teamfateh.com.",
         },
       ]}
     />

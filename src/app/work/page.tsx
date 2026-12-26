@@ -10,7 +10,7 @@ import {
   getWorkCounts,
 } from "@/data/portfolioData";
 import type { AttributionType, ProjectCategory } from "@/types/portfolio";
-import { AttributionBadge, EvidenceStatusBadge } from "@/components/AttributionBadge";
+import { AttributionBadge } from "@/components/AttributionBadge";
 import { RichText } from "@/components/RichText";
 
 function WorkIndexInner() {
@@ -185,7 +185,6 @@ function WorkIndexInner() {
                     <span className="font-mono-tabular text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#efece4] text-[#4a4a52] font-semibold">
                       {cs.tier}
                     </span>
-                    <EvidenceStatusBadge status={cs.evidenceStatus} />
                     {primaryAttr && <AttributionBadge type={primaryAttr} />}
                   </div>
                   <div>
@@ -230,12 +229,14 @@ function WorkIndexInner() {
                 <th className="p-3">Project</th>
                 <th className="p-3">Domain</th>
                 <th className="p-3">Tier</th>
-                <th className="p-3">Evidence</th>
-                <th className="p-3">Primary Metric / Scope</th>
+                <th className="p-3">Role</th>
+                <th className="p-3">Primary Outcome / Scope</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#ddd6ca]">
-              {filtered.map((cs) => (
+              {filtered.map((cs) => {
+                const rowAttr = Object.keys(cs.attributionBreakdown)[0] as AttributionType | undefined;
+                return (
                 <tr key={cs.slug} className="hover:bg-[#f7f4ee]">
                   <td className="p-3 font-semibold text-[#16161a]">
                     <Link href={`/work/${cs.slug}`} className="hover:text-[#c2410c] hover:underline">
@@ -245,13 +246,14 @@ function WorkIndexInner() {
                   <td className="p-3 text-[#4a4a52]">{CATEGORY_META[cs.category].shortLabel}</td>
                   <td className="p-3 font-mono-tabular uppercase text-[#5c5c66]">{cs.tier}</td>
                   <td className="p-3">
-                    <EvidenceStatusBadge status={cs.evidenceStatus} />
+                    {rowAttr && <AttributionBadge type={rowAttr} />}
                   </td>
                   <td className="p-3 font-mono-tabular text-[#4a4a52]">
-                    {cs.headlineStat ? `${cs.headlineStat.value} (${cs.headlineStat.scope})` : "Architecture / Descriptive"}
+                    {cs.headlineStat ? `${cs.headlineStat.value} (${cs.headlineStat.scope})` : "Architecture / Overview"}
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

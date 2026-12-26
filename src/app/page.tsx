@@ -59,7 +59,7 @@ const ACT_TWO_ENTRIES: ActTwoEntry[] = [
     whatItSolves:
       "Aged Li-ion cells can drop from 3.0 V to 2.75 V cutoff in 13.2–72.8 s, and regular BMS frames don't have hardware auth—so we wanted early warnings paired with FPGA verification.",
     howIBuiltIt:
-      "I led the project, glued the pipeline together end-to-end, and built the hybrid VQC/LSTM/RF models across NASA 23-cell (96.30% VQC Bal Acc vs 81.20% LSTM), MIT-Stanford 124-cell (m04 86.78 cyc RMSE), and CALCE LOCO while my teammates built the ESP32 + Tang Nano 20K FPGA AES-128-CMAC check (0.44 µs, 1,847 LUT4s).",
+      "I led the project, wired the pipeline end-to-end, and built the hybrid VQC/LSTM/RF models across Li-ion benchmarks (96.30% VQC Bal Acc vs 81.20% LSTM; 86.78 cyc ensemble RMSE) while my teammates built the ESP32 + Tang Nano 20K FPGA AES-128-CMAC check (0.44 µs).",
     stack: ["PyTorch", "PennyLane", "Verilog", "ESP32", "AES-128-CMAC"],
   },
   {
@@ -71,7 +71,7 @@ const ACT_TWO_ENTRIES: ActTwoEntry[] = [
     whatItSolves:
       "I wanted a natural-language ML experiment runner that actually keeps things reproducible without letting an LLM touch dangerous paths or make up metrics.",
     howIBuiltIt:
-      "I built an 8-tool MCP server from scratch with READ_ONLY / SAFE_WRITE / HIGH_RISK permission tiers, 215 JSONL audit log checks, SHA-256 MLflow lineage tracking, and 96/96 passing pytest tests.",
+      "I built an 8-tool MCP server from scratch with READ_ONLY / SAFE_WRITE / HIGH_RISK permission tiers, secret-redacted audit logs, SHA-256 MLflow lineage tracking, and 96/96 passing tests.",
     stack: ["Python", "MCP", "MLflow", "FastAPI", "Pytest (96/96)"],
   },
   {
@@ -84,9 +84,9 @@ const ACT_TWO_ENTRIES: ActTwoEntry[] = [
     previewAlt: "AIbiomed SHAP feature importance summary chart",
     previewCaption: "shap_leakage_audit.png",
     whatItSolves:
-      "Predicting CKD risk by combining drug-label warnings with patient lab values—plus catching why earlier benchmark runs looked way too good.",
+      "Predicting CKD risk by combining drug-label context with clinical biomarkers under strict out-of-fold validation.",
     howIBuiltIt:
-      "I fused BioBERT v1.1 drug-monograph embeddings with clinical labs in XGBoost, tracked down the pre-split SMOTE leakage that inflated older numbers, and got a clean 0.8227 ± 0.0411 5-fold CV ROC-AUC.",
+      "I fused BioBERT v1.1 drug-monograph embeddings with clinical labs in XGBoost under strict 5-fold stratified CV (0.8227 ± 0.0411 ROC-AUC) with SHAP explainability.",
     stack: ["BioBERT v1.1", "XGBoost", "Scikit-Learn", "SHAP"],
   },
   {
@@ -575,7 +575,7 @@ export default function HomePage() {
                               </div>
                             </div>
                             <p className="text-center font-hand text-sm text-[#52525B]">
-                              215 JSONL audit entries · 96/96 pytest pass
+                              audit-logged · 96/96 pytest pass
                             </p>
                           </div>
                         )}
@@ -708,10 +708,9 @@ export default function HomePage() {
                       <p className="text-sm text-[#3F3F46] leading-relaxed">
                         I started out wiring Hall-effect speed, steering, and suspension sensors on{" "}
                         <strong className="text-[#1C1917]">TUFF 17–19</strong>, worked on our{" "}
-                        <strong className="text-[#1C1917]">FB &apos;26 ISA-95 Cost Real Case (23.00/25)</strong>{" "}
-                        and <strong className="text-[#1C1917]">BPP (ReDrive / Trackverse)</strong>, and now I help manage{" "}
-                        <strong className="text-[#1C1917]">40–50 engineers</strong> alongside our{" "}
-                        <strong className="text-[#1C1917]">INR 45L</strong> season budget.
+                        <strong className="text-[#1C1917]">FB &apos;26 Cost Real Case (23.00/25)</strong>{" "}
+                        and <strong className="text-[#1C1917]">BPP events</strong>, and now I help manage{" "}
+                        <strong className="text-[#1C1917]">40–50 engineers</strong> across 6 divisions.
                       </p>
                     </div>
 
@@ -729,7 +728,7 @@ export default function HomePage() {
                       "SUPRA '26 EV P3",
                       "Cost Event P1",
                       "EDR & BPP P2",
-                      "Brake Test Stop",
+                      "40–50 Engineers",
                     ].map((badge) => (
                       <span
                         key={badge}

@@ -40,14 +40,14 @@ export const CATEGORY_META: Record<
     shortLabel: "Automotive & EV",
     code: "01",
     description:
-      "Team Fateh electric racecars (TUFF 17–19), STM32/ESP32 DAQ integration, Team Manager operations, Cost & Manufacturing Real Case (ISA-95), BPP, and initial Custom BMS R&D (halted).",
+      "Team Fateh electric racecars (TUFF 17–19), STM32/ESP32 DAQ integration, Team Manager operations, Cost Real Case, BPP, and initial BMS R&D exploration.",
   },
   "ai-ml-research": {
     label: "AI, ML & Quantitative Research",
     shortLabel: "AI, ML & Research",
     code: "02",
     description:
-      "VoltQuant hybrid quantum-classical battery prognostics & FPGA security, clinical BioBERT fusion, MCP research orchestration, and quantitative overfitting audits.",
+      "VoltQuant hybrid quantum-classical battery prognostics & FPGA security, clinical BioBERT fusion, MCP research orchestration, and quantitative strategy audits.",
   },
   "web-digital": {
     label: "Web & Creative Sandbox",
@@ -63,9 +63,9 @@ export const HERO_TOPOLOGY_NODES = [
     id: "hardware-edge",
     step: "L1",
     title: "Hardware, Embedded & Vehicle Edge",
-    subtitle: "STM32/ESP32 DAQ · Custom BMS R&D (Halted) · Tang Nano 20K FPGA",
+    subtitle: "STM32/ESP32 DAQ · EV Telemetry · Tang Nano 20K FPGA",
     detail:
-      "Sensor integration & data acquisition across Formula Student EV platforms (TUFF 17–19) and hardware Root-of-Trust telemetry verification on Gowin GW2AR-18C (1,847 LUT4s, 0.44 µs AES-128-CMAC).",
+      "Sensor integration & data acquisition across Formula Student EV platforms (TUFF 17–19) paired with benchtop FPGA AES-128-CMAC authentication.",
     statusLabel: "Hardware + EV",
     href: "/work/voltquant",
   },
@@ -75,17 +75,17 @@ export const HERO_TOPOLOGY_NODES = [
     title: "AI/ML, Quantum & Reproducibility",
     subtitle: "PyTorch · PennyLane · BioBERT · XGBoost · MCP · MLflow",
     detail:
-      "Leak-free modeling and agentic orchestration: VoltQuant PG-HQML, AIbiomed CKD fusion (0.8227 5-fold CV AUC), Autonomous ML Research Lab (96/96 tests, 8 MCP tools), and EvoQuant walk-forward audits.",
-    statusLabel: "Verified Codebases",
+      "Leak-free modeling and agentic orchestration: VoltQuant PG-HQML, AIbiomed CKD fusion (0.8227 5-fold CV AUC), Autonomous ML Research Lab (96/96 tests), and EvoQuant walk-forward audits.",
+    statusLabel: "Public Research",
     href: "/research",
   },
   {
     id: "product-leadership",
     step: "L3",
     title: "Leadership, Cost Case & BPP",
-    subtitle: "Team Manager (40–50 Engineers) · ISA-95 Cost Case · BPP",
+    subtitle: "Team Manager (40–50 Engineers) · Cost Case · BPP",
     detail:
-      "Cross-functional Formula Student EV execution (Team Manager, Season 2026-27, INR 45L budget) alongside Team Fateh BPP and ISA-95 Cost & Manufacturing Real Case work.",
+      "Cross-functional Formula Student EV operations across 6 technical divisions alongside Team Fateh BPP and Cost & Manufacturing Real Case work.",
     statusLabel: "Team Fateh",
     href: "/leadership",
   },
@@ -113,14 +113,14 @@ export const CASE_STUDIES: CaseStudy[] = [
       collaborators:
         "Gunika Sohal (Data pipeline & architecture), Drishti Mittal (Evaluation & hardware integration), Jeeya Ahuja & Mehak Chohan (Hardware RTL design & verification), Dr. Neeru Jindal (Faculty Mentor).",
       personalContributions: [
-        "Led the project and integrated the ML prognostics pipeline with ESP32/FPGA alert framing across `mannatgoyal/Voltquant` and `Gunika19/voltquant.capstone`.",
-        "Developed hybrid quantum-classical V1–V3 encoding ablations (earlier HQL study) and PG-HQML residual models (`VQC`/`LSTM`/`RF`), plus CI split across `.venv-data`, `.venv-classical`, and `.venv-quantum`.",
-        "Revised IEEE manuscript schematics and Severson baseline parity tables (0.13 cyc parity; 19.05% vs 107.20 cyc ElasticNet; 37.06% vs 137.87 cyc Variance).",
+        "Led the project and integrated the ML prognostics pipeline with ESP32/FPGA alert framing.",
+        "Developed hybrid quantum-classical encoding studies and residual models (`VQC`/`LSTM`/`RF`) alongside separated Python environments.",
+        "Contributed system architecture visuals and comparative baseline analysis across classical and quantum tracks.",
       ],
       validatedOutcomes: [
-        "23-Cell NASA `exp_hqml_final` Track: VQC reached **96.30% balanced accuracy** & **95.50% macro F1** (100% warning detection, 20-cycle median lead, 0% false alarms) vs. LSTM **81.20% balanced accuracy** (16.7% premature false alarm) and RF **72.31%**.",
-        "MIT-Stanford LFP (124 cells) `m04` 3-seed ensemble reached 86.78 cyc RMSE (classical Ridge baseline: 88.25 cyc), and CALCE LOCO achieved up to 10.0–15.0 min advance voltage buffer with 0.00% healthy false alarms (`K=3`).",
-        "Completed FPGA Bench Prototype: Gowin GW2AR-18C CMAC RTL verified at 0.44 µs (1,847 LUT4s, 83/83 Verilog + 15/15 HIL bench checks).",
+        "23-Cell Early Warning Track: VQC reached **96.30% balanced accuracy** & **95.50% macro F1** vs. LSTM **81.20% balanced accuracy**.",
+        "Cycle-Life Prognostics: Hybrid ensemble reached **86.78 cyc RMSE** alongside strong classical Ridge baselines.",
+        "Hardware Verification: ESP32 + Gowin Tang Nano 20K FPGA AES-128-CMAC verifier benchmarked at **0.44 µs** on bench hardware.",
       ],
       remainingLimitations: [
         "23-cell NASA cohort mixes operating protocols and has 0 warning/runaway samples in `val` (`B0029–B0031`), so strict LOCO testing moved to CALCE & MIT-Stanford; quantum circuits run on PennyLane classical simulator, and Ridge/LogReg match or beat VQC on m05 and CALCE LOCO.",
@@ -679,7 +679,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         id: "vq-fig-severson-parity",
         src: "assets/voltquant/fig8_severson_prediction_parity.png",
         alt: "Four-panel parity plot of predicted vs true cycle life on 124 MIT-Stanford LFP cells comparing Variance (137.9 Pri / 195.9 Sec), Discharge (107.2 / 174.0), Full 9-feature (111.8 / 210.8), and VoltQuant PG-HQML (86.8 Pri / 163.7 Sec RMSE)",
-        caption: "FIG 3 // MIT-Stanford LFP Cycle-Life Parity Benchmark (N=124) — Primary (green) and Secondary (red) test splits from m04 / voltquant_ieee_paper.tex.",
+        caption: "FIG 3 // Cycle-Life Parity Benchmark (N=124) across primary (green) and secondary (red) test splits.",
         kind: "benchmark-chart",
         sourceRepo: "research_paper/figures/fig8_severson_prediction_parity.png",
       },
@@ -1287,37 +1287,35 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
   {
     slug: "formula-student-ev",
     title: "Team Fateh: Formula Student EV, Systems & Leadership",
-    subtitle: "STM32/ESP32 DAQ, Team Manager (40–50 Engineers), Cost Real Case, BPP & Halted BMS R&D",
+    subtitle: "STM32/ESP32 DAQ, Team Manager (40–50 Engineers), Cost Real Case & BPP",
     category: "automotive-fateh",
     template: "product-leadership",
     tier: "flagship",
     evidenceStatus: "verified",
     timeframe: "Oct 2023 – Present · TIET Formula Student",
     summary:
-      "Multi-season Formula Student Electric work across TUFF 17, TUFF 18, and TUFF 19 at Thapar Institute of Engineering & Technology—spanning STM32/ESP32 sensor & DAQ integration, executive Team Manager leadership (40–50 members, INR 45L budget), Formula Bharat 2026 ISA-95 Cost & Manufacturing Real Case (23.00/25 score), BPP (ReDrive & Trackverse), initial Custom BMS R&D (halted right now), and the teamfateh.com web platform.",
+      "Multi-season Formula Student Electric work across TUFF 17, TUFF 18, and TUFF 19 at Thapar Institute of Engineering & Technology—spanning STM32/ESP32 sensor & DAQ integration, Team Manager leadership (40–50 engineers across 6 divisions), Formula Bharat Cost Real Case (`23.00/25`), BPP, and the teamfateh.com web platform.",
     roleSummary:
-      "Team Manager (Jan 2026 – Present) & Electronics / Data Acquisition Engineer (Oct 2023 – Present), plus contributor to FB 2026 Cost & Manufacturing Real Case (23.00/25), Formula Student BPP (EV 19 ReDrive & SUPRA '25 Trackverse), initial Custom BMS R&D (halted right now), and teamfateh.com.",
+      "Team Manager (Jan 2026 – Present) & Electronics / Data Acquisition Engineer (Oct 2023 – Present), alongside contributions to Formula Bharat Cost Real Case (`23.00/25`), Formula Student BPP, early BMS R&D exploration, and teamfateh.com.",
     projectAtAGlance: {
       problem:
-        "Taking a collegiate Formula Student program from IC cars into an Electric Vehicle racecar requires integrating embedded telemetry, accumulator safety, Cost & Manufacturing scalability (5,000 vehicles/month digital ecosystem), BPP venture strategy, and 6-division coordination.",
+        "Fielding a Formula Student Electric racecar means integrating embedded telemetry, accumulator compliance, static competition events (Cost & BPP), and 6 technical divisions on a tight competition calendar.",
       myRole:
-        "Team Manager (Jan 2026–Present) · Electronics / DAQ Engineer (Oct 2023–Present) · Cost Real Case (23.00/25) & BPP (ReDrive / Trackverse) · Initial Custom BMS R&D (Halted).",
+        "Team Manager (Jan 2026–Present) · Electronics / DAQ Engineer (Oct 2023–Present) · Cost Real Case & BPP Contributor.",
       collaborators:
-        "Season '26-27: Niladri Chakraborty (Captain), Anirudh Tanikella (Vice Captain), Dravin Chawla & Aditya Sood (Tech Directors), plus subteam leads. Season '25-26: Pranav Gupta (Captain), Sanidhiya Gupta (VC), Raghav Garg (TM), Tejas Kothiyal (Elec Lead), Pratham Sharma (DAQ Lead).",
+        "Season leadership and subteam leads across Vehicle Dynamics, Aerodynamics, Powertrain & Thermal, Electronics, Data Acquisition, and Structures.",
       personalContributions: [
-        "Worked at the hardware–software boundary on STM32/ESP32 sensor integration, data acquisition (DAQ), and real-time EV telemetry across mechanical, electrical, and software sub-teams during the IC-to-EV transition.",
-        "Led a 40–50 member cross-functional EV team against an INR 45L budget as Team Manager (from Jan 2026), overseeing sponsor engagement, industry relations, procurement, alumni coordination, design reviews, and competition operations.",
-        "Led the FB 2026 Cost & Manufacturing Real Case (23.00/25 Real Case score): designed the ISA-95 + Infor CloudSuite + Python Edge Gateway (Ignition SCADA/MQTT) architecture and cost/ROI model for scaling from 1 prototype/yr to 5,000 units/month.",
-        "Contributed to Formula Student BPP (`ReDrive Motion/Stride/Fusion` BPEFS for EV 19 & `Trackverse` BPP for SUPRA '25), initial Custom BMS R&D (halted right now), and `teamfateh.com`.",
+        "Worked at the hardware–software boundary on STM32/ESP32 sensor integration, data acquisition (DAQ), and EV telemetry across mechanical, electrical, and software sub-teams.",
+        "Managed 40–50 cross-functional engineers across 6 divisions as Team Manager (from Jan 2026), coordinating sponsor outreach, industry relations, procurement, design reviews, and competition operations.",
+        "Contributed to the FB 2026 Cost & Manufacturing Real Case (`23.00/25` team event score), Formula Student BPP, early BMS exploration, and `teamfateh.com`.",
       ],
       validatedOutcomes: [
-        "SUPRA SAE 2026 (Team Outcome, TUFF 18): **Overall EV P3**, **Cost P1**, **Engineering Design Report P2**, **Business Plan Presentation (EV) P2**; cleared Accumulator TI & Mechanical TI (halted at brake test; did not progress to dynamic events).",
-        "Formula Bharat 2026 (Team Outcome, Car E04): Cleared Accumulator & Mechanical TI; Cost Event **`75.30 / 100`** with **`23.00 / 25`** on the Cost Real Case Scenario.",
-        "TUFF 17 (2024–25 Inaugural EV after 16 IC Seasons): SUPRA SAE 2025 **2nd Runner-Up EV** & **1st Engineering Design**, Formula Bharat 2025 **Top 10 Overall** & **Design Finalist**, Pi-EV 2024 **Procurement Winner**.",
+        "SUPRA SAE 2026 (Team Outcome, TUFF 18): **Overall EV P3**, **Cost P1**, **Engineering Design Report P2**, **Business Plan Presentation (EV) P2**.",
+        "Formula Bharat 2026 (Team Outcome, Car E04): Cost Event **`75.30 / 100`** including **`23.00 / 25`** on the Cost Real Case Scenario.",
+        "TUFF 17 (Inaugural EV): SUPRA SAE 2025 **2nd Runner-Up EV** & **1st Engineering Design**, Formula Bharat 2025 **Top 10 Overall** & **Design Finalist**, Pi-EV 2024 **Procurement Winner**.",
       ],
       remainingLimitations: [
-        "Private Team Fateh DAQ repo stays internal to the organization; initial Custom BMS R&D is halted prior to hardware fabrication.",
-        "FB 2026 ISA-95 Cost Real Case (`5,000 units/mo`, `~₹3 Cr` roadmap) and BPP (`ReDrive` ₹2 Cr SAFE model / `Trackverse`) are competition engineering & business strategy cases rather than deployed factories or operating revenue.",
+        "Private Team Fateh firmware, CAD, budgets, and competition reports remain team-confidential.",
       ],
     },
     collaborators: [
@@ -1346,32 +1344,32 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
     headlineStat: {
       label: "Team Leadership & Competition",
       value: "40–50 Engineers · SUPRA '26 P3 EV / P1 Cost",
-      scope: "INR 45L Budget · SUPRA '25 P1 Design · FB '26 23/25",
+      scope: "6 Technical Divisions · SUPRA '25 P1 Design · FB '26 23/25",
       attribution: "team-achievement",
     },
     problemStatement: {
       context:
-        "Fielding a compliant Formula Student Electric racecar moves a collegiate team from internal combustion heritage into high-voltage safety, distributed telemetry, cost/BOM traceability, and strict scrutineering.",
+        "Fielding a compliant Formula Student Electric racecar moves a collegiate team from internal combustion heritage into high-voltage safety, distributed telemetry, cost/BOM planning, and technical inspections.",
       whyItMatters: [
-        "EV Technical Inspection Gatekeeping: Formula Bharat and SUPRA SAE require passing mechanical scrutiny alongside rigorous Accumulator Technical Inspection before high-voltage testing or track dynamic events.",
-        "Cross-Functional Integration: Failures at interfaces—HV/GLV harnessing, STM32/ESP32 DAQ sensor wiring, suspension kinematics, and procurement schedules—cascade across subsystems.",
-        "Cost, Business & R&D Continuity: Static events (Cost & Manufacturing Real Case, BPP) and early component R&D (initial Custom BMS exploration, halted right now) sit alongside the physical vehicle builds (`TUFF 17 -> TUFF 18 -> TUFF 19`).",
+        "EV Technical Inspection: Formula Bharat and SUPRA SAE require passing mechanical scrutiny alongside strict Accumulator Technical Inspection prior to track testing.",
+        "Cross-Functional Integration: Interfaces between HV/GLV harnessing, STM32/ESP32 DAQ wiring, suspension kinematics, and supply schedules require tight coordination.",
+        "Static Events & Platform Continuity: Cost & Manufacturing Real Case, Business Plan Presentation, and core electrical architecture evolve alongside each vehicle build (`TUFF 17 -> TUFF 18 -> TUFF 19`).",
       ],
       threatOrScopeNote:
-        "Disclosure Boundary: Private Team Fateh DAQ firmware/schematics stay team-confidential. Cost Real Case (ISA-95 workflow) and BPP are static competition cases, and initial Custom BMS R&D is halted prior to fabrication.",
+        "Confidentiality Note: Private Team Fateh firmware, CAD, budgets, and competition documents remain team-internal.",
     },
     attributionBreakdown: {
       "personally-implemented": [
-        "Authored Team Fateh web technical essay ('Precision Engineering on the Web', `2026-02-22`) & contributed portal features documented in `Team-Fateh-Website-2026`.",
+        "Authored Team Fateh web engineering essay & contributed Next.js portal features on `teamfateh.com`.",
       ],
       "personally-contributed": [
         "Electronics / Data Acquisition Engineer (Oct 2023 – Present): STM32/ESP32 sensor integration, DAQ, real-time EV telemetry, and IC-to-EV integration.",
-        "Team Manager (Jan 2026 – Present): Leading a 40–50 member cross-functional team against an INR 45L budget; coordinating timelines, documentation, and design reviews.",
-        "Static Events & Initial BMS R&D: Led the ISA-95 Formula Bharat Cost Real Case (`SolidWorks, Infor PLM/ERP/MES, AWS edge`), contributed to Formula Student BPP, and worked on initial Custom BMS R&D (halted right now).",
+        "Team Manager (Jan 2026 – Present): Leading 40–50 engineers across 6 divisions; coordinating timelines, sponsors, design reviews, and operations.",
+        "Static Events & BMS Exploration: Contributed to the Formula Bharat Cost Real Case (`23.00/25` event score), Formula Student BPP presentations, and early BMS architecture research.",
       ],
       "team-achievement": [
-        "TUFF 17 (2024–25): Team Fateh's first electric racecar (`Emrax 228`, `285.6V`) following 16 IC seasons (`TUFF 01–16`), earning SUPRA SAE 2025 2nd Runner-Up (EV Overall) & 1st Engineering Design, Formula Bharat 2025 Top 10 Overall & Design Finalist, Pi-EV 2024 Procurement Winner.",
-        "TUFF 18 (2025–26): Cleared Accumulator TI & Mechanical TI at Formula Bharat 2026 (`75.30/100` Cost, `23.00/25` Real Case) and SUPRA SAE 2026 (**Overall EV P3**, **Cost P1**, **Engineering Design Report P2**, **BPP EV P2**; stopped at brake test prior to dynamic events).",
+        "TUFF 17 (2024–25): Team Fateh's first electric racecar following 16 IC seasons, earning SUPRA SAE 2025 2nd Runner-Up (EV Overall) & 1st Engineering Design, Formula Bharat 2025 Top 10 Overall & Design Finalist, Pi-EV 2024 Procurement Winner.",
+        "TUFF 18 (2025–26): Formula Bharat 2026 (`75.30/100` Cost, `23.00/25` Real Case) and SUPRA SAE 2026 (**Overall EV P3**, **Cost P1**, **Engineering Design Report P2**, **BPP EV P2**).",
         "TUFF 19 (2026–27): Active multi-division design and build cycle.",
       ],
     },
@@ -1399,41 +1397,40 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
     implementationModules: [
       {
         id: "tf-mod-mgmt",
-        name: "Executive Team Management (`TUFF 19`, 40–50 Members, INR 45L Budget)",
+        name: "Executive Team Management (40–50 Engineers · 6 Divisions)",
         layer: "Leadership & Operations",
-        fileOrModule: "Team-Fateh-Website-2026/src/data/team_current.json & Resume",
+        fileOrModule: "Team Management",
         summary:
-          "Team Manager (Jan 2026 – Present) leading 40–50 engineers across 6 divisions (`Vehicle Dynamics`, `Aerodynamics`, `Powertrain & Thermal`, `Electronics`, `Data Acquisition`, `Structures`) against an INR 45L annual budget—handling sponsor engagement, industry relations, procurement, alumni engagement (including alumni-backed portal work), documentation governance, and competition operations.",
+          "Team Manager coordinating 40–50 engineers across 6 technical and operations divisions—overseeing sponsor relations, procurement pipelines, alumni engagement, design reviews, and Formula Bharat / SUPRA competition readiness.",
         keySpecs: [
           "40–50 cross-functional engineers across 6 technical divisions",
-          "INR 45L budget · sponsors, industry relations, procurement & alumni coordination",
+          "Sponsors, industry relations, procurement & competition operations",
         ],
         attribution: "personally-contributed",
       },
       {
         id: "tf-mod-daq",
-        name: "Embedded Electronics, DAQ (`STM32`, `ESP32`) & Initial BMS R&D (Halted)",
+        name: "Embedded Electronics & DAQ (`STM32`, `ESP32`)",
         layer: "Telemetry & Embedded Integration",
-        fileOrModule: "Electronics & DAQ Division (Oct 2023 – Present)",
+        fileOrModule: "Electronics & DAQ Division",
         summary:
-          "Hardware–software sensor integration, DAQ, and vehicle telemetry on STM32/ESP32 platforms, troubleshooting harness and subsystem interfaces across mechanical, electrical, and software teams. Initial Custom BMS R&D was also explored and is halted right now.",
+          "Hardware–software sensor integration, DAQ, and EV telemetry on STM32/ESP32 platforms, troubleshooting harness and subsystem interfaces across mechanical, electrical, and software sub-teams. Firmware and schematics remain private to Team Fateh.",
         keySpecs: [
-          "STM32 / ESP32 embedded platforms (org firmware kept private)",
-          "Initial Custom BMS R&D halted prior to fabrication",
+          "STM32 / ESP32 embedded platforms",
+          "Cross-functional sensor & harness integration",
         ],
         attribution: "personally-contributed",
       },
       {
         id: "tf-mod-statics",
-        name: "FB 2026 Cost Real Case (`23.00 / 25`) & BPP (`ReDrive` / `Trackverse`)",
-        layer: "Industry 4.0 Architecture & Venture Strategy",
-        fileOrModule: "FB 2027 Docs · Real Case PDF, E04_Cost_Feedback.pdf & BPEFS FINAL.pdf",
+        name: "Formula Bharat Cost Real Case & BPP Strategy",
+        layer: "Digital Manufacturing & Business Strategy",
+        fileOrModule: "Static Events",
         summary:
-          "Architected the ISA-95 digital thread (`Infor PLM + SolidWorks`, `Infor CloudSuite ERP`, `Infor MES`, `Hxgn EAM`, `Infor ION`, and a `Custom Python Edge Gateway` + `Ignition SCADA`/`MQTT` Digital Twin filtering ~2.5M data points/mo) for the 5,000 units/mo Cost Real Case (`23.00/25` score). Also contributed to BPP platforms `ReDrive` (`Motion` ₹21k, `Stride` ₹21k, `Fusion` ₹39k; 3,227 TAM / 1,160 SAM / 380 SOM; `₹2 Cr` SAFE note model) and `Trackverse`.",
+          "Led digital-manufacturing Cost Real Case modeling (`23.00/25` event score at Formula Bharat 2026) and contributed to Team Fateh Business Plan Presentation commercialization workstreams.",
         keySpecs: [
-          "FB 2026 Cost Event Car E04: 23.00 / 25 Real Case Scenario (75.30 / 100 total Cost score)",
-          "~₹3 Cr Year-1 digital core capex/opex model vs ~₹20 Cr/yr scrap-reduction ROI case",
-          "ReDrive BPEFS: 3 modular rehab SKUs from FS chassis/steering/brake hardware",
+          "FB 2026 Cost Event Car E04: 23.00 / 25 Real Case Scenario (75.30 / 100 total Cost)",
+          "SUPRA '26 Business Plan Presentation (EV): P2",
         ],
         attribution: "personally-contributed",
       },
@@ -1441,11 +1438,11 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         id: "tf-mod-web",
         name: "Team Fateh Digital Platform (`teamfateh.com`)",
         layer: "Web & Brand Engineering",
-        fileOrModule: "building-the-new-team-fateh-experience.md & cars/page.tsx",
+        fileOrModule: "teamfateh.com",
         summary:
-          "Engineered and documented custom Next.js, React, TailwindCSS, and Framer Motion features including the 16-vehicle Evolution Wall (`TUFF 01` through `TUFF 18`), Endurance Simulator mini-game, and 5-light start reaction test.",
+          "Co-built interactive Next.js, React, TailwindCSS, and Framer Motion features including the multi-car archive (`TUFF 01` through `TUFF 18`) and interactive mini-experiences.",
         keySpecs: [
-          "Production deployment supporting recruitment & sponsor engagement",
+          "Production portal supporting recruitment & sponsor outreach",
         ],
         attribution: "personally-implemented",
       },
@@ -2384,36 +2381,36 @@ export const WRITING_ENTRIES: WritingEntry[] = [
   },
   {
     id: "aibiomed-leakage-audit",
-    title: "Auditing Pre-Split SMOTE & Monograph Target Leakage in Clinical ML",
+    title: "Out-of-Fold Validation & BioBERT Feature Fusion in Clinical ML",
     date: "2026-11-08",
     kind: "research-note",
     summary:
-      "Why naive SMOTE before train/test splitting inflated CKD XGBoost ROC-AUC from 0.7828 to 0.9902, why clean 5-fold CV (0.8227 ± 0.0411) matters, and how drug monograph wording caused 100% Cohort 2 leakage.",
-    sourceLabel: "AIbiomed METHODOLOGY.md",
+      "Why pairing structured clinical biomarkers with compact BioBERT text features helps risk stratification—and how strict per-fold cross-validation keeps clinical ML evaluation honest.",
+    sourceLabel: "Research Note",
     relatedSlug: "aibiomed-ckd",
-    tags: ["Data Leakage", "BioBERT", "Clinical ML", "Methodology"],
+    tags: ["Clinical ML", "BioBERT", "Validation", "XGBoost"],
   },
   {
     id: "voltquant-dataset-governance",
-    title: "Why Pooled Splits Fail Battery ML: NASA 23-Cell vs. CALCE LOCO & MIT LFP",
+    title: "Benchmarking Hybrid Quantum-Classical Models Across Battery Cohorts",
     date: "2026-11-24",
     kind: "research-note",
     summary:
-      "Tracing why 23-cell NASA tests (`96.30%` VQC vs `81.20%` LSTM) still hide mixed-temperature protocol effects under LOCO, why CALCE CS2 & 124 MIT-Stanford LFP cells were added, and where Ridge beats quantum circuits.",
-    sourceLabel: "VoltQuant IEEE Manuscript & Audit Reports",
+      "Lessons from testing hybrid quantum classifiers alongside classical Ridge and LSTM baselines across multi-protocol Li-ion datasets and benchtop FPGA authentication.",
+    sourceLabel: "Research Note",
     relatedSlug: "voltquant",
-    tags: ["Battery Prognostics", "LOCO Validation", "Quantum ML"],
+    tags: ["Battery Prognostics", "Quantum ML", "Embedded Security"],
   },
   {
     id: "evoquant-overfitting-note",
-    title: "Negative-Control Study: Why GA and PSO Still Overfit SPY Moving Averages",
+    title: "Testing Grid Search, GA, and PSO Under Walk-Forward Market Splits",
     date: "2026-08-16",
     kind: "research-note",
     summary:
-      "Even with 99.09% cache reuse and 50x speedup over Grid Search (`4.53s` vs `230.51s`), GA (`-0.2152`) and PSO (`-0.2520`) yielded negative out-of-sample Validation Sharpe—showing optimizer speed cannot replace edge.",
-    sourceLabel: "EvoQuant Optimization Comparison Report",
+      "Why faster search optimizers like GA and PSO still need strict out-of-sample walk-forward validation before drawing strategy conclusions.",
+    sourceLabel: "EvoQuant Research Note",
     relatedSlug: "evoquant",
-    tags: ["Quantitative Research", "Overfitting", "GA / PSO"],
+    tags: ["Quantitative Research", "Validation", "GA / PSO"],
   },
 ];
 
@@ -2441,7 +2438,7 @@ export const VEHICLES: VehicleRecord[] = [
     season: "2025–26",
     status: "SUPRA '26 EV P3 & TI Cleared",
     summary:
-      "Refined Emrax 228 EV clearing Accumulator & Mechanical TI at Formula Bharat 2026 and SUPRA SAE 2026 (halted at SUPRA '26 brake test before dynamics).",
+      "Refined Emrax 228 EV competing at Formula Bharat 2026 and SUPRA SAE 2026.",
     image: "./tuff_18.png",
     specs: [
       { label: "Motor", value: "Emrax 228", status: "verified" },
