@@ -67,29 +67,29 @@ export default class InformationSection
         ctx.fillText('• B.E. Computer Engineering - Thapar Inst. (2023-27)', 40, 138)
         ctx.fillText('• B.Sc.(Hons) Data Science & AI - IIT Guwahati (2023-27)', 40, 163)
         
-        ctx.fillText('• Team Manager & DAQ Engineer - Team Fateh (2023-Pres.)', 40, 200)
-        ctx.fillText('  Team Manager (Jan 2026-): Leads 40-50 member org,', 40, 222)
-        ctx.fillText('  priorities & roadmap against Rs.45L budget.', 40, 244)
-        ctx.fillText('  Industry 4.0 digital thread (SolidWorks, Infor, MES, AWS).', 40, 266)
-        ctx.fillText('  DAQ: STM32F446 & ESP32 500Hz CAN bus acquisition.', 40, 288)
+        ctx.fillText('• Team Manager & DAQ Contributor - Team Fateh (2023-Pres.)', 40, 200)
+        ctx.fillText('  Team Manager (Jan 2026-): Cross-division coordination,', 40, 222)
+        ctx.fillText('  competition Cost/BPP & sponsor relations across EV builds.', 40, 244)
+        ctx.fillText('  Industry 4.0 Real Case study (SolidWorks, Infor, MES, AWS).', 40, 266)
+        ctx.fillText('  EV Electronics: STM32/ESP32 sensor & telemetry work.', 40, 288)
 
         ctx.font = 'bold 18px monospace'
-        ctx.fillText('COMPETITION AWARDS', 40, 335)
+        ctx.fillText('TEAM COMPETITION AWARDS', 40, 335)
         ctx.font = '14px monospace'
-        ctx.fillText('• SUPRA SAE 2025: 2nd Runner-Up Overall, 1st Design', 40, 362)
-        ctx.fillText('• Formula Bharat 2025: Top 10 Overall, Design Finalist', 40, 385)
-        ctx.fillText('• Pi-EV 2024: Procurement Event Winner', 40, 408)
+        ctx.fillText('• SUPRA SAE 2026: Overall EV P3, Cost P1, EDR P2, BPP P2', 40, 362)
+        ctx.fillText('• FB 2026 Cost: 75.30/100 (Real Case 23.00/25)', 40, 385)
+        ctx.fillText('• Pi-EV 2024: Procurement Winner', 40, 408)
 
         // Column 2 (Right): Core Projects & Technical Stack
         ctx.font = 'bold 20px monospace'
         ctx.fillText('FEATURED PROJECTS & ML SYSTEMS', 530, 105)
 
         ctx.font = '15px monospace'
-        ctx.fillText('• VoltNet: Battery State & Thermal Modeling', 530, 138)
-        ctx.fillText('  Physics-informed ML for electrified powertrains.', 530, 160)
+        ctx.fillText('• Autonomous ML Research Lab', 530, 138)
+        ctx.fillText('  Bounded 8-tool MCP runner, MLflow & 96/96 CI checks.', 530, 160)
 
-        ctx.fillText('• HQML-BMS: Quantum Hybrid Battery Safety', 530, 195)
-        ctx.fillText('  Variational quantum circuits for runaway prediction.', 530, 217)
+        ctx.fillText('• VoltQuant: Hybrid QML + FPGA Safety', 530, 195)
+        ctx.fillText('  Li-ion degradation models paired with AES-128-CMAC check.', 530, 217)
 
         ctx.fillText('• Trust Strategy Motorsports: F1 RL Strategy', 530, 252)
         ctx.fillText('  Monte Carlo tyre degradation & game theory solver.', 530, 274)

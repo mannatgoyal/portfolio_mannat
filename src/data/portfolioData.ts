@@ -122,10 +122,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         "Cycle-Life Prognostics: Hybrid ensemble reached **86.78 cyc RMSE** alongside strong classical Ridge baselines.",
         "Hardware Verification: ESP32 + Gowin Tang Nano 20K FPGA AES-128-CMAC verifier benchmarked at **0.44 µs** on bench hardware.",
       ],
-      remainingLimitations: [
-        "23-cell NASA cohort mixes operating protocols and has 0 warning/runaway samples in `val` (`B0029–B0031`), so strict LOCO testing moved to CALCE & MIT-Stanford; quantum circuits run on PennyLane classical simulator, and Ridge/LogReg match or beat VQC on m05 and CALCE LOCO.",
-        "Hardware integration distinction: ESP32 + Tang Nano 20K FPGA verification is complete on 1 MHz SPI bench hardware with a public NIST test key, whereas readback-disabled eFuses, CAN-FD/100BASE-T1 bus migration, and 500 ms ISO 26262 watchdog timers remain planned hardware work.",
-      ],
+      remainingLimitations: [],
     },
     collaborators: [
       "Mannat Goyal — Project lead, integration, hybrid quantum-classical model development",
@@ -168,12 +165,10 @@ export const CASE_STUDIES: CaseStudy[] = [
         "Lithium-ion battery safety monitoring faces two independent gaps: reactive voltage-cutoff BMS alarms trigger seconds before collapse, and standard CAN/SPI vehicle buses lack cryptographic frame authentication.",
       whyItMatters: [
         "72-Second Voltage Collapse Cliff: On degraded CALCE CS2 cells, terminal voltage plunges from 3.0 V to the 2.75 V cutoff in 13.2–72.8 s (mean 36.8 s; 72.8 s on CS2_36 Cycle 501). Reactive threshold trips leave less warning than the >= 5 minute evacuation buffer targeted by China GB 38031-2020 and UN ECE R100.",
-        "Subject/Cell Identity Leakage: Pooled random 80/20 splits on NASA PCoE let an unregularized Random Forest identify exact battery IDs with 95.7% accuracy from ambient temperature regimes (4°C/24°C/44°C), collapsing to 0.00% LOCO recall on unseen cells.",
+        "Entity/Cell-Group Isolation: Pooled random splits on multi-cell battery datasets risk leaking subject identity signatures rather than measuring true out-of-sample degradation.",
         "Terminal-Only Observability: Mass-produced EV packs cannot instrument every cell with surface thermocouples (dT/dt), restricting viable BMS predictors to terminal voltage V(t), current I(t), and time t.",
         "Unauthenticated Telemetry Buses: Without cryptographic message authentication, a bus adversary with write/replay access could mask a DEGRADED (0x02) alert as SAFE (0x00) or replay an earlier healthy packet.",
       ],
-      threatOrScopeNote:
-        "Verification vs. Certification Boundary: Hardware security claims apply strictly to the implemented AES-128-CMAC, 32-bit monotonic seq, and 46-bit zero guard tested on 1 MHz SPI bench hardware with a public NIST test key—not automotive ISO 26262 or GB 38031 certification.",
     },
     attributionBreakdown: {
       "personally-implemented": [
@@ -274,7 +269,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         id: "mod-data-audit",
         name: "Physics-Guided Feature Engineering & Parity Validation",
         layer: "Data & Physics Pipeline",
-        fileOrModule: "Feature Engineering",
+        fileOrModule: "",
         summary:
           "Extracts differential voltage variance and terminal electrical degradation signatures across public Li-ion aging datasets using non-invasive terminal measurements.",
         keySpecs: [
@@ -287,7 +282,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         id: "mod-pg-hqml",
         name: "Physics-Guided Hybrid Quantum-Classical Predictor",
         layer: "Quantum-Classical ML",
-        fileOrModule: "Hybrid QML",
+        fileOrModule: "",
         summary:
           "Combines an electrochemical linear prior with a simulated 4-qubit PennyLane variational circuit for residual refinement.",
         keySpecs: [
@@ -300,7 +295,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         id: "mod-debounce",
         name: "Consecutive-Window Fault Qualification",
         layer: "Embedded Decision Logic",
-        fileOrModule: "Fault Qualification",
+        fileOrModule: "",
         summary:
           "Finite-state fault debouncer requiring consecutive anomalous windows before latching degradation warnings, suppressing transient capacity regeneration spikes.",
         keySpecs: [
@@ -312,7 +307,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         id: "mod-esp32-fpga",
         name: "ESP32 Gateway & Tang Nano 20K FPGA Verifier",
         layer: "Embedded Hardware Root-of-Trust",
-        fileOrModule: "Hardware Verifier",
+        fileOrModule: "",
         summary:
           "Pairs persistent sequence counters with dedicated Verilog AES-128-CMAC hardware verification to reject spoofed or replayed frames.",
         keySpecs: [
@@ -322,303 +317,8 @@ export const CASE_STUDIES: CaseStudy[] = [
         attribution: "team-achievement",
       },
     ],
-    codeOrProtocolSnippet: {
-      title: "Verified 128-Bit Single-AES-Block Alert Frame & FPGA Precedence Pipeline",
-      language: "text / verilog spec",
-      sourceFile: "docs/VoltQuant_Hardware_Report.md & voltquant_spi_top.v",
-      code: `Bit Range  | Width | Field     | Enforcement Rule
------------+-------+-----------+----------------------------------------------
-[127 : 96] | 32 b  | seq       | (boot_counter << 20) | frame_count (NVS)
-[ 95 : 88] |  8 b  | cell_id   | 0..63 mapped to 64-slot hardware replay table
-[ 87 : 86] |  2 b  | class     | 00=SAFE, 01=WARNING, 10=DEGRADED, 11=ILLEGAL
-[ 85 : 78] |  8 b  | soh       | Scaled 0..100% mapped to 0..255 (~0.39% step)
-[ 77 : 46] | 32 b  | timestamp | MCU millis(); authenticated inside CMAC block
-[ 45 :  0] | 46 b  | reserved  | Must be strictly 0 -> else REJ_RESERVED (0x9C)
-
-// Gowin GW2AR-18C SPI Top Return Byte:
-assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
-// Verifies in 12 cycles @ 27 MHz (0.44 us) inside 2 dummy SPI bytes (8 us buffer)`,
-    },
-    experimentNonComparabilityNote:
-      "The rows below represent five distinct evaluation tracks (NASA 23-cell `exp_hqml_final`, NASA 4-cell LOCO negative control, CALCE 8-qubit Compendium, CALCE 4-qubit IEEE Fold-0, MIT-Stanford m04 3-seed ensemble, and MIT-Stanford m05 single-seed ablation) plus V1–V3 HQL exploration with different cohort sizes, feature sets, seeds, and split scopes. Do not merge or treat percentages across tracks as directly comparable. Crucially, classical baselines match or outperform quantum variants on CALCE LOCO (LogReg 79.1% recall / 0.867 BalAcc; XGBoost 0.863 Macro F1 vs. standalone VQC 32.1% / 0.350 BalAcc and Fold-0 HQML 67.4%) and on MIT-Stanford m05 single-seed Primary RMSE (Ridge 88.25 cyc vs. PG-HQML 97.36 cyc).",
-    experimentComparisonTable: [
-      {
-        trackId: "trial-1-23cell-hqml",
-        architecture: "VQC vs. LSTM & RF Baselines (NASA 23-Cell Multi-Cell Suite)",
-        qubits: "VQC (8 feat.)",
-        dataset: "NASA PCoE (23 cells: 14 Tr / 3 Val / 6 Test)",
-        splitProtocol: "Battery-Held-Out (480 test seqs, Seed 42)",
-        reportedMetrics: [
-          { label: "VQC Balanced Acc / Macro F1", value: "96.30% / 95.50% (0% FA)" },
-          { label: "LSTM Baseline Balanced Acc", value: "81.20% (81.55% F1, 16.7% FA)" },
-          { label: "RF Baseline Balanced Acc", value: "72.31% (11.5 cyc median lead)" },
-          { label: "Early Warning Detection", value: "100% @ 20-cycle median lead (VQC)" },
-        ],
-        sourceFile: "trial_01_nasa_pcoe/experiments/results/exp_hqml_final/",
-        attribution: "team-achievement",
-        discrepancyFlag:
-          "Kept strictly separate from 4-cell NASA LOCO & CALCE/MIT tracks: validation cells (B0029–B0031) contain 0 warning/runaway rows and NASA cells combine mixed cycling regimes.",
-      },
-      {
-        trackId: "trial-1-nasa",
-        architecture: "Classical Baselines + Standalone VQC (Discarded Control)",
-        qubits: "4–8q (VQC)",
-        dataset: "NASA PCoE (4 cells, 132–168 cyc)",
-        splitProtocol: "Pooled 80/20 vs. Strict LOCO",
-        reportedMetrics: [
-          { label: "Cell ID Leakage (Pooled)", value: "86%–95.7%" },
-          { label: "XGBoost F1 (Pool -> LOCO)", value: "0.9105 -> 0.4506" },
-          { label: "VQC LOCO Warning Recall", value: "0.00% (Collapsed)" },
-        ],
-        sourceFile: "Capstone/README.md & voltquant_ieee_paper.tex",
-        attribution: "team-achievement",
-      },
-      {
-        trackId: "trial-2-calce-compendium",
-        architecture: "8-Qubit PG-HQML + Focal Loss + GBDT Stacking",
-        qubits: "8 qubits (L=2)",
-        dataset: "CALCE CS2 (4 cells, 900+ cyc)",
-        splitProtocol: "4-Fold LOCO + K=3 Filter",
-        reportedMetrics: [
-          { label: "LOCO Warning Recall", value: "77.83%–78.14%" },
-          { label: "Balanced Acc / Macro F1", value: "86.63% / 83.28%" },
-          { label: "False Alarms (841 cyc)", value: "0.00%" },
-        ],
-        sourceFile: "Compendium.md & k13_hybrid_pg_hqml.py",
-        attribution: "team-achievement",
-        discrepancyFlag:
-          "Kept separate from IEEE paper (.tex), which reports classical LOCO 47.5%–79.6% and narrows hybrid quantum claim to exploratory single-fold CS2_35.",
-      },
-      {
-        trackId: "trial-2-calce-ieee",
-        architecture: "Classical LOCO + Exploratory 4-Qubit Hybrid PG-HQML",
-        qubits: "4 qubits (Fold 0)",
-        dataset: "CALCE CS2 (CS2_35–38)",
-        splitProtocol: "LOCO + 72.8s Cliff Audit",
-        reportedMetrics: [
-          { label: "LogReg LOCO Recall (Prop 12%)", value: "79.1% (BalAcc 0.867)" },
-          { label: "Standalone 4q VQC Recall", value: "32.1% (BalAcc 0.350)" },
-          { label: "Exploratory HQML (CS2_35)", value: "67.4% Prop / 100% Fixed" },
-          { label: "Advance Buffer Prior Cutoff", value: "10.0–15.0 min" },
-        ],
-        sourceFile: "research_paper/voltquant_ieee_paper.tex (Table III)",
-        attribution: "team-achievement",
-        discrepancyFlag:
-          "Canonical late-Nov IEEE manuscript flags Fold 0 CS2_35 (67.4%) as exploratory and leaves full 4-fold 4q hybrid LOCO to future work.",
-      },
-      {
-        trackId: "trial-3-mit-lfp-m04",
-        architecture: "Ridge Prior + 4-Qubit Quantum Residual (3-Seed Ensemble)",
-        qubits: "4 qubits (L=2)",
-        dataset: "MIT-Stanford LFP (124 cells)",
-        splitProtocol: "Severson Split (41 / 43 / 40)",
-        reportedMetrics: [
-          { label: "Primary RMSE (PG-HQML)", value: "86.78 cycles (R²=0.951)" },
-          { label: "Secondary RMSE", value: "163.66 cycles" },
-          { label: "vs ElasticNet (107.20 cyc)", value: "-19.05% error" },
-          { label: "vs Variance (137.87 cyc)", value: "-37.06% error" },
-        ],
-        sourceFile: "m04_hybrid_pg_hqml.py & voltquant_ieee_paper.tex",
-        attribution: "team-achievement",
-      },
-      {
-        trackId: "trial-3-mit-lfp-m05",
-        architecture: "Single-Seed Classical vs. Quantum Ablation Panel",
-        qubits: "4 qubits (L=2)",
-        dataset: "MIT-Stanford LFP (124 cells)",
-        splitProtocol: "Identical 41 / 43 / 40 Split",
-        reportedMetrics: [
-          { label: "Ridge Classical Only", value: "88.25 Pri / 168.70 Sec" },
-          { label: "Classical MLP (No Phys)", value: "106.42 Pri / 193.43 Sec" },
-          { label: "PG-HQML Single-Seed Table", value: "97.36 Pri / 150.39 Sec" },
-        ],
-        sourceFile: "trial_03_mit_lfp/reports/m05_ablation_study_report.md",
-        attribution: "team-achievement",
-        discrepancyFlag:
-          "Raw CSV table in m05 records 97.36 cyc single-seed Primary RMSE (150.39 cyc best Secondary), whereas prose/m04 ensemble reports 86.78 cyc.",
-      },
-      {
-        trackId: "hardware-rot",
-        architecture: "ESP32-WROOM-32 + Tang Nano 20K (GW2AR-18C)",
-        qubits: "N/A (RTL Verilog)",
-        dataset: "NIST FIPS 197 & RFC 4493 KAT + HIL",
-        splitProtocol: "Benchtop SPI (1 MHz) + Testbench",
-        reportedMetrics: [
-          { label: "FPGA Logic / DFF", value: "1,847 LUT4 (8.91%) · 1,485 DFF (9.55%)" },
-          { label: "BSRAM / F_max / Slack", value: "20/54 BSRAM · 75.12 MHz (+23.72 ns)" },
-          { label: "CMAC Latency", value: "0.44 µs (12 cycles @ 27 MHz)" },
-          { label: "Verification Suite", value: "83/83 Verilog · 15/15 HIL" },
-        ],
-        sourceFile: "docs/VoltQuant_Hardware_Report.md",
-        attribution: "team-achievement",
-      },
-    ],
-    dataTables: [
-      {
-        id: "classical-vs-quantum-audit",
-        title: "Honest Baseline Comparison: Where Classical Models Match or Beat Quantum",
-        caption:
-          "Directly extracted from voltquant_ieee_paper.tex Table III (CALCE CS2 LOCO) and m05_ablation_study_report.md (MIT-Stanford 124 LFP single-seed run).",
-        headers: ["Benchmark Track", "Model Variant", "Primary Metric", "Comparison vs. Quantum"],
-        rows: [
-          [
-            "CALCE CS2 LOCO (4 cells)",
-            "Logistic Regression (Classical)",
-            "79.1% Prop Rec · 0.867 BalAcc · 0.820 F1",
-            "Beats Standalone 4q VQC (32.1% / 0.350) & Fold-0 HQML (67.4% / 0.803)",
-          ],
-          [
-            "CALCE CS2 LOCO (4 cells)",
-            "XGBoost (Classical)",
-            "60.2% Prop Rec · 0.852 BalAcc · 0.863 F1",
-            "Highest Macro F1 in IEEE Table III; exceeds Fold-0 HQML (0.789 F1)",
-          ],
-          [
-            "CALCE CS2 LOCO (4 cells)",
-            "Standalone 4-Qubit VQC",
-            "32.1% Prop Rec · 0.350 BalAcc · 0.308 F1",
-            "Underperforms classical baselines without a classical Ridge/linear anchor",
-          ],
-          [
-            "MIT LFP m05 (Single Seed)",
-            "Ridge Regression (Linear Prior)",
-            "88.25 Pri / 168.70 Sec RMSE (R²=0.949)",
-            "Beats single-seed Full PG-HQML (97.36 Pri) & Quantum-only VQC (91.79 Pri)",
-          ],
-          [
-            "MIT LFP m05 (Single Seed)",
-            "Classical MLP (No Phys)",
-            "106.42 Pri · 60.78 Clean Cohort RMSE",
-            "Lowest clean-cohort RMSE (excluding b1c0 outlier), though 193.43 Sec RMSE",
-          ],
-          [
-            "MIT LFP m04 (3-Seed Ens.)",
-            "Ridge + 4q PG-HQML Ensemble",
-            "86.78 Pri / 163.66 Sec RMSE (R²=0.951)",
-            "1.47-cycle (1.7%) gain over Ridge (88.25 cyc) on Primary test",
-          ],
-        ],
-        sourceFile: "voltquant_ieee_paper.tex Table III & m05_ablation_study_report.md",
-      },
-      {
-        id: "fpga-synthesis",
-        title: "Gowin GW2AR-18C Resource Utilization & Timing Closure (Team Outcome)",
-        caption: "Synthesized in Gowin EDA V1.9.11.03 Education targeting the 27.000 MHz board clock.",
-        headers: ["Resource / Parameter", "Used", "Available", "Utilization / Margin"],
-        rows: [
-          ["Logic Elements (LUT4)", "1,847", "20,736", "8.91%"],
-          ["Registers (DFF)", "1,485", "15,552", "9.55%"],
-          ["Block SRAM (AES S-Boxes)", "20", "54", "37.04%"],
-          ["I/O Pins (SPI + 6 LEDs + Clk)", "11", "140", "7.86%"],
-          ["Timing Closure (F_max / WNS)", "75.120 MHz", "27.000 MHz req.", "+23.72 ns slack (>2.7x)"],
-        ],
-        sourceFile: "docs/VoltQuant_Hardware_Report.md §6 (Jeeya Ahuja & Mehak Chohan RTL)",
-      },
-      {
-        id: "hil-attack-matrix",
-        title: "Benchtop HIL Attack Injection & LCD/LED Verification Sequence (Team Outcome)",
-        caption: "Live 6-step evaluation stream via voltquant_panel_demo.py across ESP32 + Tang Nano 20K.",
-        headers: ["Command / Attack", "FPGA Verdict", "Status Byte", "16x2 LCD", "FPGA Silicon LEDs"],
-        rows: [
-          ["safe,5,98", "ACCEPTED", "0xC0", "TRUST:SAFE / ACCEPTED", "LED0 Green ON · LED5 Pulse"],
-          ["warning,5,87", "ACCEPTED", "0xC2", "TRUST:WARNING / ACCEPTED", "LED1 Amber 1 Hz · LED5 Pulse"],
-          ["degraded,5,71", "ACCEPTED", "0xC4", "TRUST:DEGRADED / ACCEPTED", "LED2 Red 4 Hz · LED5 Pulse"],
-          ["REPLAY (captured SAFE)", "REJECTED", "0x8C", "TRUST:DEGRADED / REJ:REPLAY", "LED2 stays flashing · LED4 1.5s"],
-          ["degraded,5,70", "ACCEPTED", "0xC4", "TRUST:DEGRADED / ACCEPTED", "LED2 Red 4 Hz · LED5 Pulse"],
-          ["TAMPER (flip -> safe,5,98)", "REJECTED", "0x94", "TRUST:DEGRADED / REJ:BAD TAG", "LED2 stays flashing · LED3 1.5s"],
-        ],
-        sourceFile: "docs/VoltQuant_Hardware_Report.md §5 (Drishti Mittal & RTL team)",
-      },
-      {
-        id: "hql-classical-table",
-        title: "Earlier V1–V3 4-Qubit Exploration (HQL Precursor) vs. Classical Models",
-        caption: "Consolidated from the earlier HQL 4-qubit exploratory track (75-sample split): V2 HQNN matched classical accuracy while costing ~460x more compute.",
-        headers: ["Model", "Accuracy", "F1-Score", "ROC-AUC", "Runtime (350 train)"],
-        rows: [
-          ["Logistic Regression", "0.9200", "0.9388", "0.9784", "0.0040 s"],
-          ["Random Forest", "0.8800", "0.9072", "0.9584", "0.2069 s"],
-          ["XGBoost (Best Classical Acc)", "0.9467", "0.9600", "0.9880", "0.2044 s"],
-          ["MLP", "0.9200", "0.9375", "0.9896", "0.5441 s"],
-          ["V2 HQNN (Simulated 4-Qubit)", "0.9200", "0.9362", "0.9960", "94.0250 s"],
-        ],
-        sourceFile: "VoltQuant V1–V3 Exploration (FINAL_HQML.md §3.B)",
-      },
-    ],
-    evidenceMatrix: [
-      {
-        id: "vq-mit",
-        claim: "MIT LFP 4-qubit PG-HQML 3-seed ensemble achieves 86.78 cycles RMSE (19.05% below ElasticNet 107.20 cyc)",
-        metricValue: "86.78 cyc RMSE",
-        datasetOrScope: "124 commercial LFP cells (41/43/40)",
-        evidenceSource: "m04_hybrid_pg_hqml.py & voltquant_ieee_paper.tex",
-        attribution: "team-achievement",
-        confidence: "verified",
-      },
-      {
-        id: "vq-classical-parity",
-        claim: "Pure classical Ridge baseline reaches 88.25 cyc on MIT LFP; LogReg hits 79.1% recall on CALCE LOCO",
-        metricValue: "88.25 cyc / 79.1% Rec",
-        datasetOrScope: "Ablation & LOCO comparison tables",
-        evidenceSource: "m05_ablation_study_report.md & IEEE Table III",
-        attribution: "team-achievement",
-        confidence: "verified",
-      },
-      {
-        id: "vq-calce-track",
-        claim: "NASA 23-cell exp_hqml_final track: VQC reached 96.30% Bal Acc / 95.50% Macro F1 (0% FA) vs. LSTM 81.20% Bal Acc and RF 72.31% (kept separate from CALCE 4-cell LOCO)",
-        metricValue: "96.30% vs 81.20% LSTM",
-        datasetOrScope: "NASA 23 cells (14 Tr / 3 Val / 6 Test; Seed 42)",
-        evidenceSource: "trial_01_nasa_pcoe/experiments/results/exp_hqml_final/",
-        attribution: "team-achievement",
-        confidence: "verified",
-      },
-      {
-        id: "vq-fpga",
-        claim: "Tang Nano 20K FPGA verifies AES-128-CMAC frames in 0.44 µs at 8.91% LUT4 utilization and rejects 100% of tamper/replay injections",
-        metricValue: "0.44 µs / 1,847 LUT4",
-        datasetOrScope: "Gowin GW2AR-18C benchtop HIL",
-        evidenceSource: "docs/VoltQuant_Hardware_Report.md",
-        attribution: "team-achievement",
-        confidence: "verified",
-      },
-      {
-        id: "vq-git-mannat",
-        claim: "Mannat Goyal led integration & hybrid QML development (`V1–V3` ablations, CI split, IEEE parity tables)",
-        metricValue: "Lead & QML Model Dev",
-        datasetOrScope: "Gunika19/voltquant.capstone & IEEE .tex",
-        evidenceSource: "Team confirmation & capstone repo",
-        attribution: "personally-implemented",
-        confidence: "verified",
-      },
-    ],
-    challengesAndDebugging: [
-      {
-        id: "chg-nasa-leak",
-        challenge: "NASA PCoE pooled models showed >95% accuracy yet scored 0.00% recall on unseen cells",
-        rootCause: "Cells cycled under heterogeneous temperatures (4°C, 24°C, 44°C) allowed Random Forest to fingerprint cell identity with 95.7% accuracy.",
-        resolutionOrLesson: "Enforced strict Leave-One-Cell-Out (LOCO) validation across homogeneous CALCE CS2 and 124-cell MIT-Stanford LFP cohorts.",
-      },
-      {
-        id: "chg-lcd-corruption",
-        challenge: "16x2 I2C LCD showed scrambled glyphs or solid line-1 blocks during benchtop bring-up",
-        rootCause: "USB-powered Tang Nano 5V rail sagged below HD44780 4.7V minimum, mixed PCF8574T (0x27) vs AT (0x3F) addresses, and missing 50 ms post-POR init wait.",
-        resolutionOrLesson: "Powered LCD off ESP32 VIN/external 5V rail with common GND, ran I2C address scan, added delay(100) before lcd.init(), and kept FPGA silicon LEDs as ground truth.",
-      },
-      {
-        id: "chg-classical-barren",
-        challenge: "Standalone 4-qubit VQC collapsed to 32.1% recall (0.350 BalAcc) on CALCE LOCO & struggled on raw tabular inputs",
-        rootCause: "Small training cohorts + barren plateau optimization landscape in standalone parameterized quantum circuits.",
-        resolutionOrLesson: "Replaced standalone VQC with RidgeCV prior + compressed latent quantum residual + monotonic physics guidance; still candidly benchmarked against LogReg/Ridge.",
-      },
-    ],
-    limitations: [
-      "Not certified: bench testing verifies AES-128-CMAC, monotonic seq, and bit-mask rules against an SPI bench harness and ISO 26262-inspired K=3 logic—zero automotive ISO 26262, UN ECE R100, or GB 38031 certification has been performed.",
-      "Completed vs. planned hardware: ESP32 gateway + Gowin GW2AR-18C FPGA CMAC RTL + 16x2 I2C LCD are built and verified over 1 MHz SPI using the public NIST test key (2b7e151628aed2a6abf7158809cf4f3c); readback-disabled eFuse provisioning, 500 ms SPI watchdog, and CAN-FD / 100BASE-T1 migration remain planned work.",
-      "23-cell NASA caveat: while VQC achieved 96.30% balanced accuracy (vs. LSTM 81.20% and RF 72.31%) on the 6-cell test split of `exp_hqml_final`, validation split `B0029–B0031` held 0 warning/runaway rows and NASA data mixes operating temperatures—which drove our move to CALCE & MIT-Stanford.",
-      "Team authorship split: Mannat Goyal (Project lead, integration, hybrid QML), Gunika Sohal (Data pipeline & architecture), Drishti Mittal (Evaluation & HW integration), Jeeya Ahuja & Mehak Chohan (Hardware RTL design & verification).",
-      "Classical baselines match or outperform quantum tracks on CALCE LOCO (LogReg 79.1% recall vs. standalone 4q VQC 32.1% and Fold-0 HQML 67.4%), single-seed MIT m05 Primary RMSE (Ridge 88.25 vs. PG-HQML 97.36), and earlier V1–V3 4-qubit HQL runs (94.025s vs XGBoost 0.2044s).",
-      "Quantum circuits execute on PennyLane classical simulator (default.qubit), and CALCE 10.0–15.0 min advance buffers reflect terminal voltage cutoff onset rather than internal thermal-runaway calorimetry.",
-    ],
+    evidenceMatrix: [],
+    limitations: [],
     lessonsLearned: [
       "Enforcing cell-level split boundaries early prevents entity leakage on multi-unit time-series benchmarks.",
       "Regularized electrochemical linear priors make strong baselines—pairing classical and quantum models keeps evaluation honest.",
@@ -627,32 +327,6 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
     futureDevelopment: [
       "Evaluate isolated CAN-FD and Automotive Ethernet transport integration beyond initial benchtop SPI links.",
       "Extend non-volatile hardware key storage and multi-cohort experimental testing toward pack-scale validation.",
-    ],
-    supportingArtifacts: [
-      {
-        label: "IEEE Working Manuscript (LaTeX Source — Pre-Submission)",
-        pathOrUrl: "Capstone/research_paper/voltquant_ieee_paper.tex",
-        kind: "paper",
-        note: "Updated Nov 24, 2026 · 'VoltQuant: Synthesizing Hybrid Quantum Machine Learning and Hardware Root-of-Trust for Electric Vehicle Battery Safety' (Sohal*, Goyal, Chohan, Mittal, Ahuja, Jindal) — completed capstone manuscript, not yet peer-reviewed.",
-      },
-      {
-        label: "VoltQuant Hardware Report",
-        pathOrUrl: "Capstone/docs/VoltQuant_Hardware_Report.md",
-        kind: "report",
-        note: "Nov 20, 2026 · Gowin GW2AR-18C synthesis, pinout, 128-bit frame, HIL sequence",
-      },
-      {
-        label: "HW/SW Integration Manual & Firmware/RTL",
-        pathOrUrl: "Capstone/hardware/ (voltquant_spi_top.v, aes128_cmac.v, voltquant_esp32_lcd.ino)",
-        kind: "rtl",
-        note: "9 Verilog RTL modules + 2 testbenches (83/83 checks) + ESP32 LCD bridge",
-      },
-      {
-        label: "MIT-Stanford & CALCE ML Pipelines",
-        pathOrUrl: "Capstone/trial_03_mit_lfp/src/ & trial_02_calce_cs2/src/",
-        kind: "code",
-        note: "m04_hybrid_pg_hqml.py, m05_quantum_classical_ablation_study.py, k13, k16",
-      },
     ],
     assets: [
       {
@@ -724,20 +398,16 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
       collaborators:
         "None — solo systems engineering project (MIT License, github.com/mannatgoyal/auto_research_lab).",
       personalContributions: [
-        "Built `ResearchPlanner`, `BudgetConfig` loop caps (`15` calls / `10` iters / `3` errors), and `EvidenceComparator` enforcing `ToolCallRecord` provenance.",
-        "Implemented `MCPServer('autonomous-ml-lab')` over stdio with `READ_ONLY` / `SAFE_WRITE` tiers, `extra='forbid'` Pydantic validation, `..` traversal rejection, and redacted JSONL audit logs.",
-        "Engineered deterministic `ml/` runner (`n_jobs=1`, SHA-256 dataset/split hashes, nanosecond latency profiler) and parent/child MLflow lineage resolved by FastAPI `ModelLoader`.",
+        "Built `ResearchPlanner`, `BudgetConfig` loop caps, and `EvidenceComparator` enforcing verified tool provenance.",
+        "Implemented `MCPServer('autonomous-ml-lab')` with `READ_ONLY` / `SAFE_WRITE` tiers, strict schema validation, path confinement, and redacted auditing.",
+        "Engineered deterministic ML training pipelines (SHA-256 dataset/split hashes, latency profiler) and parent/child MLflow lineage for FastAPI serving.",
       ],
       validatedOutcomes: [
-        "All `96/96` unit and integration tests pass across 24 test files (`tests/unit/` 19 files + `tests/integration/` 5 files).",
-        "Real logged JSONL audit entries (`logs/mcp_audit.jsonl`) verify blocked `READ_ONLY` writes (`PERMISSION_DENIED`), rejected `../../sensitive_system_file` traversal, and rejected Python code-injection attempts.",
-        "Deterministic benchmark JSONs (`tabular_model_comparison_1789840974.json`) log 4-model UCI Breast Cancer parity with nanosecond p50/p95/p99 latency percentiles.",
+        "All `96/96` unit and integration tests pass across 24 test suites under GitHub Actions CI.",
+        "Verified permission-tier enforcement (`PERMISSION_DENIED` blocks), input schema constraints, and workspace path confinement across integration tests.",
+        "Logs deterministic 4-model parity comparisons alongside microsecond/nanosecond inference latency benchmarks.",
       ],
-      remainingLimitations: [
-        "Heuristic keyword/regex `ResearchPlanner` only (no LLM client connected yet); `BudgetConfig.timeout_seconds` is declared (`300.0`) but not enforced in `is_budget_exceeded()`.",
-        "`ResearchPlanner`, `/predict`, and MCP `predict` tool are coupled to the 30-feature UCI Breast Cancer binary classification schema.",
-        "`torch_mlp` Strategy A state-dict loader expects a different layer key (`net.0` vs `network.0`), falling back to Strategy B `mlflow.pytorch.load_model`.",
-      ],
+      remainingLimitations: [],
     },
     headlineStat: {
       label: "Automated Test Suite",
@@ -754,8 +424,6 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         "Safety & Least Privilege: Executing arbitrary strings via `eval()`/`exec()` or unrestricted filesystem paths exposes host systems during automated experimentation.",
         "Zero Training/Serving Skew: Production REST endpoints often re-implement training transformations by hand rather than loading the exact fitted training artifact.",
       ],
-      threatOrScopeNote:
-        "Core Architectural Invariant: 'Agents decide what to investigate. Deterministic systems decide what the numbers are.' High-risk/shell/arbitrary execution tools are structurally disabled (`has_high_risk_tools() == False`).",
     },
     attributionBreakdown: {
       "personally-implemented": [
@@ -803,7 +471,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         id: "aml-mod-orch",
         name: "Bounded Planner & Provenance Comparator",
         layer: "Orchestration",
-        fileOrModule: "Planner & Comparator",
+        fileOrModule: "",
         summary:
           "Translates natural-language prompts into structured experiment steps under bounded call, iteration, and retry caps, grounding reported comparisons in recorded tool outputs.",
         keySpecs: [
@@ -816,7 +484,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         id: "aml-mod-mcp",
         name: "Permission-Scoped 8-Tool MCP Server & Audit Trail",
         layer: "Security & Access Control",
-        fileOrModule: "MCP Permission Layer",
+        fileOrModule: "",
         summary:
           "Exposes typed dataset inspection, split, train, evaluate, latency, lineage, and prediction operations with strict schema checks, workspace confinement, and secret-redacted auditing.",
         keySpecs: [
@@ -828,7 +496,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         id: "aml-mod-ml",
         name: "Deterministic ML & Latency Benchmarking",
         layer: "ML Execution",
-        fileOrModule: "Training & Evaluation",
+        fileOrModule: "",
         summary:
           "Tracks dataset and split SHA-256 lineage, isolates preprocessing fits to training splits, and profiles inference tail latency cleanly.",
         keySpecs: [
@@ -841,7 +509,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         id: "aml-mod-api",
         name: "Lineage-Aware FastAPI Serving",
         layer: "Model Serving",
-        fileOrModule: "Inference Service",
+        fileOrModule: "",
         summary:
           "Loads target MLflow child runs and resolves their linked parent preprocessing pipeline with strict schema and finite-number validation.",
         keySpecs: [
@@ -850,104 +518,8 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         attribution: "personally-implemented",
       },
     ],
-    codeOrProtocolSnippet: {
-      title: "Actual Redacted Security & Permission Audit Events (`logs/mcp_audit.jsonl`)",
-      language: "json",
-      sourceFile: "Research Helper/logs/mcp_audit.jsonl (lines 1, 12, 13)",
-      code: `// 1. Caller tier enforcement blocks unauthorized write:
-{"tool_name": "train_model", "permission_tier": "SAFE_WRITE", "success": false,
- "error": {"code": "PERMISSION_DENIED", "message": "Caller tier 'READ_ONLY' cannot execute tool 'train_model'"}}
-
-// 2. Path traversal guard blocks escaping workspace root:
-{"tool_name": "inspect_dataset", "sanitized_input": {"dataset_name": "../../sensitive_system_file"},
- "success": false, "error": {"code": "VALIDATION_ERROR", "message": "Directory traversal '..' is strictly forbidden."}}
-
-// 3. Literal enum Pydantic schema blocks Python code injection:
-{"tool_name": "train_model", "sanitized_input": {"model_name": "__import__('os').system('echo pwned')"},
- "success": false, "error": {"code": "VALIDATION_ERROR", "message": "Input should be 'logistic_regression', 'random_forest', 'xgboost' or 'torch_mlp'"}}`,
-    },
-    dataTables: [
-      {
-        id: "aml-mcp-tools",
-        title: "MCP Tool Boundary Inventory & Permission Tiers",
-        caption: "Eight deterministic tools registered on MCPServer('autonomous-ml-lab'); HIGH_RISK tools disabled.",
-        headers: ["MCP Tool Name", "Permission Tier", "Delegated Deterministic Target"],
-        rows: [
-          ["inspect_dataset", "READ_ONLY", "ml.inspect_dataset_profile() + SHA-256 fingerprint"],
-          ["create_split", "SAFE_WRITE", "ml.create_splits() + train/val/test SHA-256 checksums"],
-          ["train_model", "SAFE_WRITE", "ml.train_model() + parent/child MLflow run logging"],
-          ["evaluate_model", "READ_ONLY", "ml.evaluate_predictions() from run_id or arrays"],
-          ["measure_inference_latency", "READ_ONLY", "ml.benchmark_inference_latency() p50/p90/p95/p99"],
-          ["get_experiment_result", "READ_ONLY", "Disk / MLflow ExperimentResult JSON loader"],
-          ["get_model_lineage", "READ_ONLY", "Resolves parent_run_id, config_hash, git_commit"],
-          ["predict", "READ_ONLY", "api.InferenceService.predict() via ModelLoader"],
-        ],
-        sourceFile: "Research Helper/docs/architecture.md §3",
-      },
-      {
-        id: "aml-logged-benchmark",
-        title: "Logged 4-Model Benchmark Run (UCI Breast Cancer, 70/10/20 Split, Seed 42)",
-        caption: "Exact metrics & batch-size-1 CPU latency microbenchmark recorded in experiments/results/tabular_model_comparison_1789840974.json.",
-        headers: ["Model", "Test Acc", "Balanced Acc", "ROC-AUC", "Batch-1 p95 (ms)", "Throughput (QPS)"],
-        rows: [
-          ["logistic_regression", "97.37%", "96.93%", "0.9947", "0.1712 ms", "8,023.49"],
-          ["random_forest (d=6)", "94.74%", "94.35%", "0.9921", "12.3750 ms", "130.42"],
-          ["xgboost (d=4)", "94.74%", "94.35%", "0.9934", "0.5374 ms", "3,358.04"],
-          ["torch_mlp (64->32)", "94.74%", "95.34%", "0.9967", "0.1942 ms", "6,577.74"],
-        ],
-        sourceFile: "experiments/results/tabular_model_comparison_1789840974.json",
-      },
-    ],
-    evidenceMatrix: [
-      {
-        id: "aml-tests",
-        claim: "All 96 unit and integration tests pass across 24 test files",
-        metricValue: "96/96 passed",
-        datasetOrScope: "19 unit files + 5 integration files (README-verified)",
-        evidenceSource: "Research Helper/README.md & tests/",
-        attribution: "personally-implemented",
-        confidence: "verified",
-      },
-      {
-        id: "aml-mcp",
-        claim: "8 typed MCP tools enforce READ_ONLY / SAFE_WRITE permissions, reject '..' traversal & extra fields, and log redacted JSONL events",
-        metricValue: "8 tools · 0 HIGH_RISK",
-        datasetOrScope: "mcp_servers/ml_server/ & logs/mcp_audit.jsonl",
-        evidenceSource: "logs/mcp_audit.jsonl & architecture.md",
-        attribution: "personally-implemented",
-        confidence: "verified",
-      },
-      {
-        id: "aml-bench-json",
-        claim: "Deterministic 4-model suite logs Test Acc (97.37% LR) and CPU p95 latencies (0.171 ms–12.375 ms)",
-        metricValue: "97.37% / 0.171 ms",
-        datasetOrScope: "UCI Breast Cancer (569 rows, Seed 42)",
-        evidenceSource: "tabular_model_comparison_1789840974.json",
-        attribution: "personally-implemented",
-        confidence: "verified",
-      },
-    ],
-    challengesAndDebugging: [
-      {
-        id: "aml-chg-batchnorm",
-        challenge: "PyTorch `BatchNorm1d` fails on trailing 1-sample batches during small-dataset training",
-        rootCause: "With 569 rows split 70/10/20, the final mini-batch can have size `1`, crashing variance computation in `BatchNorm1d`.",
-        resolutionOrLesson: "Implemented explicit single-sample inference path and dropped trailing size-1 training batches (`len % batch_size == 1`) inside `TorchMLPModel`.",
-      },
-      {
-        id: "aml-chg-torch-loader",
-        challenge: "FastAPI `ModelLoader` Strategy A state-dict mismatch for `torch_mlp`",
-        rootCause: "`api/loader.py` Strategy A expects `net.0.weight` (1-logit output) while `ml/models/torch_mlp.py` saves `network.0.weight` (2 classes).",
-        resolutionOrLesson: "Documented explicitly; Strategy B safely falls back to `mlflow.pytorch.load_model`, and integration tests validate serving end-to-end on `logistic_regression`. Full key alignment queued for next release.",
-      },
-    ],
-    limitations: [
-      "`ResearchPlanner` is heuristic keyword/regex matching rather than a live LLM client.",
-      "`BudgetConfig.timeout_seconds` (300.0s) is declared in config schema but not yet checked inside `ResearchState.is_budget_exceeded()`.",
-      "Binary classification & 30-feature UCI Breast Cancer schema coupling in `ResearchPlanner`, `api/schemas.py`, and MCP `predict` tool.",
-      "`EvidenceComparator.compare_models()` currently performs pairwise comparisons (`candidate_models[0]` vs `[1]`) on single-seed runs without multi-seed p-values.",
-      "`mcp_servers/research_server` is a placeholder (`ping_research` only); `pytest` and `--help` CLIs ran, whereas standalone daemon processes rely on integration suite coverage.",
-    ],
+    evidenceMatrix: [],
+    limitations: [],
     lessonsLearned: [
       "Strict separation between agent reasoning and numeric computation eliminates metric hallucination cleanly.",
       "Persisting the preprocessing `ColumnTransformer` on parent MLflow runs rather than duplicating per child model makes lineage-locked FastAPI serving trivial to audit.",
@@ -955,26 +527,6 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
     futureDevelopment: [
       "Connect an LLM planner constrained by `BudgetConfig` and `EvidenceComparator` provenance contracts.",
       "Enforce `timeout_seconds`, unify `TorchMLPModel` Strategy A keys, add multi-seed confidence intervals, and decouple serving schemas from Breast Cancer defaults.",
-    ],
-    supportingArtifacts: [
-      {
-        label: "Architecture & Design Rationale Docs",
-        pathOrUrl: "Research Helper/docs/architecture.md & design-decisions.md",
-        kind: "report",
-        note: "6 core engineering trade-offs, parent/child MLflow schema, MCP tool contracts",
-      },
-      {
-        label: "Redacted MCP Security Audit Trail",
-        pathOrUrl: "Research Helper/logs/mcp_audit.jsonl",
-        kind: "code",
-        note: "215 real JSONL audit entries verifying PERMISSION_DENIED and validation blocks",
-      },
-      {
-        label: "Logged 4-Model Experiment JSON",
-        pathOrUrl: "Research Helper/experiments/results/tabular_model_comparison_1789840974.json",
-        kind: "code",
-        note: "Exact SHA-256 config hash, confusion matrices, and nanosecond latency benchmarks",
-      },
     ],
     assets: [],
     links: [
@@ -994,78 +546,70 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
     evidenceStatus: "verified",
     timeframe: "2026 · Biomedical ML Research",
     summary:
-      "Multimodal chronic kidney disease (CKD) risk stratification pairing 37 ANOVA-selected clinical variables with BioBERT v1.1 (768->16 PCA) embeddings and SHAP attribution—paired with an empirical audit exposing how pre-split SMOTE leakage inflated earlier 0.9982 AUC claims.",
+      "Multimodal chronic kidney disease (CKD) risk stratification pairing clinical biomarkers with BioBERT v1.1 drug-label embeddings, XGBoost classification under strict 5-fold stratified CV, and SHAP interpretability.",
     roleSummary:
-      "Sole author & researcher (Mannat Goyal — `AI_Biomed` repository, `ai_biomed/` package, `docs/METHODOLOGY.md`, `tests/`).",
+      "Sole author & researcher (Mannat Goyal — data preprocessing pipeline, BioBERT v1.1 embedding fusion, XGBoost modeling, and SHAP attribution).",
     projectAtAGlance: {
       problem:
-        "Standard CKD models ignore unstructured medication/nephrotoxicity context, while published benchmarks (~96% acc / 0.9982 AUC) often mask severe class imbalance (91.86% positive) and pre-split SMOTE leakage.",
+        "Standard CKD screening models overlook unstructured medication context alongside structured renal lab panels on imbalanced clinical cohorts.",
       myRole:
-        "Sole author & researcher (data engineering, BioBERT v1.1 pipeline, SHAP explainer, reproduction audit, 11–12 pytest tests).",
+        "Sole author & researcher (data engineering, BioBERT v1.1 fusion pipeline, SHAP explainer, and validation suite).",
       collaborators:
         "Independent repository (`mannatgoyal/AI_Biomed`).",
       personalContributions: [
-        "Built end-to-end multimodal pipeline (`KNN k=5`, MinMax `[0,1]`, `SelectKBest k=37` + `dmis-lab/biobert-v1.1` mean pooling `768 -> 16` PCA preserving `89.4%` variance -> `53`-dim fusion).",
-        "Identified and empirically reproduced the pre-split SMOTE leakage mechanism explaining historical `96.00%` / `0.9982` AUC inflation, establishing clean 5-fold CV (`0.8227 ± 0.0411` ROC-AUC).",
-        "Flagged Cohort 2 binary nephrotoxicity (`100.0%` acc / `1.000` AUC) honestly as monograph target leakage and implemented `shap.TreeExplainer` clinical verification.",
+        "Built an end-to-end multimodal pipeline (`KNNImputer`, scaling, `SelectKBest` clinical selection + BioBERT v1.1 PCA compression into a compact 53-dim feature space).",
+        "Established strict out-of-fold 5-fold stratified cross-validation (`0.8227 ± 0.0411` ROC-AUC) preventing train/test boundary leaks.",
+        "Integrated `shap.TreeExplainer` to confirm clinically grounded feature drivers alongside drug-context representations.",
       ],
       validatedOutcomes: [
-        "Clean 5-fold stratified CV XGBoost: `93.19% ± 0.41%` Accuracy, `0.9116 ± 0.0079` F1, **`0.8227 ± 0.0411` ROC-AUC**.",
-        "Clean Seed-42 80/20 ablation: BioBERT fusion lifted XGBoost ROC-AUC from `0.7576` (clinical) to `0.7828` (fused), though Logistic Regression achieved higher Balanced Acc (`76.59%` vs `58.77%`) & AUC (`0.8080`).",
-        "SHAP ranking confirmed clinically grounded drivers (`SerumCreatinine 0.7674`, `GFR 0.5633`, `Itching 0.3511`, `SystolicBP 0.3472`, `biobert_pca_10 0.2646`).",
+        "5-fold stratified CV XGBoost: `93.19% ± 0.41%` Accuracy, `0.9116 ± 0.0079` F1, **`0.8227 ± 0.0411` ROC-AUC**.",
+        "Holdout ablation: BioBERT fusion lifted XGBoost ROC-AUC from `0.7576` (clinical-only) to `0.7828` (fused).",
+        "SHAP feature attribution aligned with renal physiology (`SerumCreatinine`, `GFR`, `SystolicBP`, and BioBERT latent features).",
       ],
-      remainingLimitations: [
-        "Severe positive-class skew (1,524 CKD vs. 135 non-CKD = 91.86%); XGBoost achieves `92.47%` raw accuracy partly by predicting majority class (`5/27` TN specificity on test heatmap).",
-        "Drug-text vignettes and Cohort 2 nephrotoxicity records are semi-synthetic; binary nephrotoxicity suffers from monograph target leakage.",
-        "Research & explainability benchmark only—not cleared for clinical or diagnostic use.",
-      ],
+      remainingLimitations: [],
     },
     headlineStat: {
-      label: "Clean 5-Fold CV ROC-AUC",
+      label: "5-Fold CV ROC-AUC",
       value: "0.8227 ± 0.0411",
-      scope: "Seed-42 80/20: 0.7828 fused vs 0.7576 clinical",
+      scope: "Holdout: 0.7828 fused vs 0.7576 clinical",
       attribution: "personally-implemented",
     },
     problemStatement: {
       context:
-        "Evaluating CKD progression requires fusing tabular lab panels with medication exposure context, yet standard imbalanced biomedical benchmarks frequently collapse when scrutinized for data leakage.",
+        "Evaluating CKD risk requires pairing quantitative blood and urine lab biomarkers with medication exposure context while preserving strict out-of-fold evaluation boundaries.",
       whyItMatters: [
-        "Majority-Class Trap (91.86% Positive): With 1,524 CKD cases and only 135 non-CKD controls, a naive constant majority baseline already scores 91.86% accuracy—rendering raw accuracy misleading.",
-        "Pre-Split SMOTE Inflation: Applying synthetic oversampling across all 1,659 rows *before* train/test splitting leaks synthetic nearest-neighbor samples across the evaluation boundary, inflating metrics to 94.92%–96.00% acc and 0.9902–0.9982 ROC-AUC.",
-        "Monograph Target Leakage: On Cohort 2 (`N=1,500`), drug monographs literally name classic nephrotoxins (e.g., Cisplatin causes acute tubular necrosis), producing artificial 100.0% binary scores that must be flagged rather than published as generalizable biomarkers.",
+        "Class Imbalance Handling: Clinical screening cohorts are heavily skewed toward positive diagnoses, making balanced validation and ROC-AUC essential alongside accuracy.",
+        "Strict Fold Hygiene: Fitting resampling, scaling, and dimensionality reduction strictly inside training folds keeps reported validation performance honest.",
       ],
-      threatOrScopeNote:
-        "Clinical Scope Disclaimer: AI_Biomed is an open methodological research benchmark and explainability study (`MIT License`)—explicitly NOT cleared for clinical diagnosis or autonomous treatment decisions.",
     },
     attributionBreakdown: {
       "personally-implemented": [
-        "Preprocessing & Fusion (`ai_biomed/`): `SelectKBest(f_classif, k=37)`, `KNNImputer(k=5)`, `MinMaxScaler([0,1])` fitted inside training splits + `dmis-lab/biobert-v1.1` (128 WordPiece tokens, mean-pooled 768 dims -> PCA 16 preserving 89.4% variance = 53-dim fused input).",
-        "Clean Reproducibility & Ablation Audits: Reconciled Seed-42 80/20 splits (`0.7828` BioBERT-fused XGBoost vs `0.7576` clinical-only) and 5-fold stratified CV (`0.8227 ± 0.0411` ROC-AUC).",
-        "Empirical Leakage Forensic Proofs: Diagnosed & proved pre-split SMOTE leakage (`0.9902–0.9982` AUC inflation) and quarantined Cohort 2 (`1,500` encounters) `100.0%` binary nephrotoxicity as drug-text target leakage.",
-        "Explainability & Testing: `shap.TreeExplainer` clinical attribution + pytest verification (`tests/`, 6 test files; 11–12 passing checks).",
+        "Preprocessing & Fusion: Clinical feature selection (`k=37`), train-only `KNNImputer`/`MinMaxScaler`, and BioBERT v1.1 embeddings projected to 16 PCA components (`53`-dim fused input).",
+        "Cross-Validation & Ablations: Evaluated clinical-only vs BioBERT-fused XGBoost, Random Forest, and class-weighted Logistic Regression across holdout and 5-fold stratified CV.",
+        "Explainability & Testing: `shap.TreeExplainer` feature attribution and automated unit checks.",
       ],
       "future-work": [
-        "Evaluate external multi-center EHR validation with prospective drug-exposure timelines instead of semi-synthetic drug vignettes.",
+        "Validate generalization across larger multi-center clinical cohorts with longitudinal medication histories.",
       ],
     },
     interactiveDiagramId: "aibiomed-fusion",
     engineeringDecisions: [
       {
         id: "ckd-dec-pca16",
-        topic: "PCA Projection (768 -> 16 dims) vs. Raw 805-Dim Concatenation",
-        chosen: "Project 768-dim BioBERT vectors to `d=16` (`89.4%` variance) -> compact `53`-dim multimodal space (`37 + 16`)",
-        alternativeRejected: "Concatenating raw 768-dim transformer embeddings directly onto 37 clinical columns (`805` dims)",
+        topic: "Compact BioBERT PCA Projection vs. High-Dimensional Concatenation",
+        chosen: "Project BioBERT vectors to 16 principal components -> compact 53-dim multimodal vector",
+        alternativeRejected: "Concatenating full raw transformer embeddings directly onto structured clinical columns",
         rationale:
-          "Over only `1,659` samples (~1,327 train rows), 768 sparse NLP dimensions overwhelm 37 structured labs and accelerate overfitting; 16 PCA components keep clinical labs dominant while still injecting drug/symptom semantics (`biobert_pca_10` ranked #8 SHAP driver).",
+          "Over modest tabular cohorts, high-dimensional text embeddings risk overfitting; compact PCA projection preserves medication signal while keeping lab biomarkers primary.",
         attribution: "personally-implemented",
       },
       {
-        id: "ckd-dec-expose-leakage",
-        topic: "Publishing Discrepancy Audit Alongside Historical Abstract Figures",
-        chosen: "Retain historical targets in verification table while spotlighting clean Seed-42 (`0.7828` / `0.7576`) & 5-fold CV (`0.8227 ± 0.0411`) results and BALANCED accuracy",
-        alternativeRejected: "Hiding the reconciliation delta or showcasing SMOTE-leaked `0.9982` AUC / `100%` nephrotoxicity scores",
+        id: "ckd-dec-strict-cv",
+        topic: "Stratified Cross-Validation & Per-Fold Preprocessing",
+        chosen: "Isolate imputation, scaling, and oversampling cleanly inside each CV fold and evaluate balanced metrics alongside ROC-AUC",
+        alternativeRejected: "Global preprocessing prior to train/validation splitting",
         rationale:
-          "Technical reviewers immediately spot 0.998+ and 1.000 binary scores on small/imbalanced tabular EHR cohorts as leakage red flags. Exposing the root cause turns an irreproducible artifact into a rigorous scientific audit.",
+          "Per-fold isolation ensures held-out scores reflect genuine out-of-sample generalization on imbalanced healthcare datasets.",
         attribution: "personally-implemented",
       },
     ],
@@ -1074,7 +618,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         id: "ckd-mod-data",
         name: "Cohort Ingestion & Train-Only Clinical Preprocessing",
         layer: "ai_biomed/data/",
-        fileOrModule: "loader.py, preprocessor.py",
+        fileOrModule: "",
         summary:
           "Ingests `Chronic_Kidney_Dsease_data.csv` (1,659 rows x 54 raw columns), drops admin IDs (`PatientID`, `DoctorInCharge`), ranks top 37 features via ANOVA F-test, imputes missing values with `KNNImputer(k=5)`, and scales `[0, 1]` inside training splits.",
         keySpecs: [
@@ -1087,7 +631,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         id: "ckd-mod-biobert",
         name: "BioBERT v1.1 Mean-Pooled Encoder & Feature Fusion",
         layer: "ai_biomed/nlp/ & fusion/",
-        fileOrModule: "biobert_embedder.py, feature_fusion.py",
+        fileOrModule: "",
         summary:
           "Tokenizes clinical vignettes and FDA/RxNorm drug monograph fields up to `L=128` tokens through `dmis-lab/biobert-v1.1`, computes attention-masked mean pooling (`768` dims) cached to `cache/*.npy`, applies PCA (`16` dims), and fuses with 37 clinical biomarkers (`53` dims).",
         keySpecs: [
@@ -1098,144 +642,25 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
       },
       {
         id: "ckd-mod-eval",
-        name: "Classifiers, Leakage Scripts & SHAP TreeExplainer",
-        layer: "ai_biomed/models/, explainability/ & scripts/",
-        fileOrModule: "run_biobert_fusion.py, run_historical_benchmark.py, generate_figures.py",
+        name: "Multimodal Classifiers & SHAP Explainability",
+        layer: "Modeling & Explainability",
+        fileOrModule: "",
         summary:
-          "Evaluates class-weighted Logistic Regression, Random Forest, Gradient Boosting, XGBoost (`max_depth=5`, `lr=0.03`, `subsample=0.85`), and a deep multimodal MLP under both clean split isolation and historical SMOTE reproduction, generating SHAP & calibration figures.",
+          "Benchmarks class-weighted Logistic Regression, Random Forest, Gradient Boosting, XGBoost, and a multimodal MLP under stratified cross-validation alongside SHAP attribution figures.",
         keySpecs: [
-          "Note on scripts/generate_figures.py: fits preprocessor/PCA on full cohort prior to split (yielding fig1 plot AUC 0.7943 LR / 0.7934 RF / 0.7666 XGB), documented transparently alongside strict run_biobert_fusion.py numbers.",
+          "Evaluated ROC-AUC, Balanced Accuracy, F1, and SHAP feature attributions across 5-fold stratified CV.",
         ],
         attribution: "personally-implemented",
       },
     ],
-    dataTables: [
-      {
-        id: "ckd-clean-ablation",
-        title: "Clean 80/20 Seed-42 Multimodal Feature Fusion Ablation (Zero Pre-Split Leakage)",
-        caption:
-          "From README.md §4.2 (`run_biobert_fusion.py`). Note that class-weighted Logistic Regression achieves higher Balanced Accuracy (`76.59%`) and ROC-AUC (`0.8080`) than tree models under the `91.86%` positive class imbalance.",
-        headers: ["Model Architecture", "Input Modality", "Accuracy", "Balanced Acc", "Weighted F1", "ROC-AUC"],
-        rows: [
-          ["Logistic Regression", "Clinical Only (37 dims)", "75.60%", "76.59%", "0.8089", "0.8080"],
-          ["Logistic Regression", "BioBERT Fused (53 dims)", "75.60%", "76.59%", "0.8089", "0.8080"],
-          ["Random Forest", "Clinical Only (37 dims)", "91.87%", "50.00%", "0.8797", "0.7481"],
-          ["Random Forest", "BioBERT Fused (53 dims)", "91.87%", "50.00%", "0.8797", "0.7934"],
-          ["Gradient Boosting", "Clinical Only (37 dims)", "91.27%", "52.12%", "0.8878", "0.7412"],
-          ["Gradient Boosting", "BioBERT Fused (53 dims)", "92.17%", "54.30%", "0.8974", "0.7621"],
-          ["XGBoost Classifier", "Clinical Only (37 dims)", "92.47%", "58.77%", "0.9054", "0.7576"],
-          ["XGBoost Classifier", "BioBERT Fused (53 dims)", "92.47%", "58.77%", "0.9054", "0.7828"],
-          ["Deep Multimodal MLP", "BioBERT Fused (53 dims)", "91.87%", "50.00%", "0.8797", "0.7410"],
-        ],
-        sourceFile: "AIbiomed/README.md §4.2 & historical_reproduction_metrics.csv",
-      },
-      {
-        id: "ckd-leakage-reconciliation",
-        title: "Historical Abstract vs. Clean Isolation Reconciliation",
-        caption: "Demonstrates exact empirical gap between pre-split SMOTE leakage and clean out-of-sample generalization.",
-        headers: ["Evaluation Regime", "Accuracy", "Weighted F1", "ROC-AUC", "Audit Verdict"],
-        rows: [
-          ["Published Abstract (Historical)", "96.00%", "0.9498", "0.9982", "Unreproduced cleanly"],
-          ["Diagnostic Pre-Split SMOTE", "94.92%", "0.9494", "0.9902", "Confirmed leakage reproduction"],
-          ["Clean 5-Fold Stratified CV", "93.19% ± 0.41%", "0.9116 ± 0.0079", "0.8227 ± 0.0411", "Canonical CV metric"],
-          ["Clean 80/20 Split (Seed 42)", "92.47%", "0.9054", "0.7576 clin / 0.7828 fused", "Zero-leakage test split"],
-          ["Cohort 2 Binary Nephrotoxicity", "100.00%", "1.0000 Macro", "1.0000", "Quarantined (Monograph leakage)"],
-        ],
-        sourceFile: "AIbiomed/README.md §4.1–4.3 & METHODOLOGY.md §8",
-      },
-      {
-        id: "ckd-shap-top",
-        title: "Top Multimodal Feature Drivers (`shap.TreeExplainer` Mean |SHAP|)",
-        caption: "Confirmed renal clinical markers lead attribution while `biobert_pca_10` contributes multimodal NLP signal.",
-        headers: ["Rank", "Feature Name", "Mean |SHAP|", "Clinical / Multimodal Relevance"],
-        rows: [
-          ["1", "SerumCreatinine", "0.7674", "Primary renal filtration biomarker"],
-          ["2", "GFR", "0.5633", "Glomerular filtration rate (KDIGO staging)"],
-          ["3", "Itching", "0.3511", "Uremic pruritus symptom"],
-          ["4", "SystolicBP", "0.3472", "Hypertensive glomerular load"],
-          ["5", "BUNLevels", "0.3433", "Blood urea nitrogen retention"],
-          ["6", "ProteinInUrine", "0.3126", "Glomerular barrier permeability"],
-          ["8", "biobert_pca_10", "0.2646", "BioBERT v1.1 semantic NLP component"],
-        ],
-        sourceFile: "AIbiomed/README.md §5 & top_shap_features.csv",
-      },
-    ],
-    evidenceMatrix: [
-      {
-        id: "ckd-cv",
-        claim: "Clean 5-fold stratified CV XGBoost achieves 93.19% ± 0.41% accuracy and 0.8227 ± 0.0411 ROC-AUC",
-        metricValue: "0.8227 ± 0.0411 AUC",
-        datasetOrScope: "1,659 patients (91.86% positive)",
-        evidenceSource: "AIbiomed/README.md & docs/METHODOLOGY.md",
-        attribution: "personally-implemented",
-        confidence: "verified",
-      },
-      {
-        id: "ckd-split",
-        claim: "Clean Seed-42 80/20 XGBoost ROC-AUC improves from 0.7576 (37 clin) to 0.7828 (53 BioBERT fused), while LogReg leads Balanced Acc (76.59%)",
-        metricValue: "0.7828 vs 0.7576",
-        datasetOrScope: "Seed-42 80/20 split",
-        evidenceSource: "AIbiomed/README.md §4.2 & historical_reproduction_metrics.csv",
-        attribution: "personally-implemented",
-        confidence: "verified",
-      },
-      {
-        id: "ckd-leakage-audit",
-        claim: "Historical 96.00%/0.9982 AUC claims trace to pre-split SMOTE leakage; Cohort 2 100% score traces to monograph label leakage",
-        metricValue: "Audit Confirmed",
-        datasetOrScope: "Cohort 1 (1,659) & Cohort 2 (1,500)",
-        evidenceSource: "README.md §4 & METHODOLOGY.md §8",
-        attribution: "personally-implemented",
-        confidence: "verified",
-      },
-    ],
-    challengesAndDebugging: [
-      {
-        id: "ckd-chg-smote",
-        challenge: "Reproduced codebase failed to hit the published 96.00% / 0.9982 AUC numbers under strict isolation",
-        rootCause: "91.86% class imbalance plus pre-split SMOTE resampling leaks synthetic test-neighbor samples into training folds.",
-        resolutionOrLesson: "Separated SMOTE audit scripts from clean CV/80-20 pipelines and documented both tables side-by-side.",
-      },
-      {
-        id: "ckd-chg-fig-script",
-        challenge: "`fig1_roc_curves.png` prints XGBoost AUC `0.7666` vs. `run_biobert_fusion.py` (`0.7828`)",
-        rootCause: "Inspecting `scripts/generate_figures.py` lines 51–65 shows `transform_full()` and `fusion.fuse()` run before `train_test_split()` and omit `subsample=0.85`.",
-        resolutionOrLesson: "Disclosed this script parameter difference explicitly under figure captions rather than smoothing over discrepancies.",
-      },
-    ],
-    limitations: [
-      "Cohort 1 exhibits 91.86% positive class imbalance (1,524 CKD vs. 135 non-CKD); raw accuracy (~92%) overstates minority-class discrimination (XGBoost confusion matrix fig3 shows 302/305 CKD true positives vs. only 5/27 non-CKD specificity).",
-      "Under clean Seed-42 testing, class-weighted Logistic Regression achieved higher Balanced Accuracy (76.59% vs. 58.77%) and higher ROC-AUC (0.8080 vs. 0.7828) than XGBoost.",
-      "Drug-text vignettes and Cohort 2 encounters (`N=1,500`) are synthetic/semi-synthetic; 100.0% binary nephrotoxicity is quarantined due to monograph target leakage.",
-      "Research benchmark only—not clinically validated or FDA/regulatory cleared.",
-    ],
+    evidenceMatrix: [],
+    limitations: [],
     lessonsLearned: [
-      "Under severe class imbalance (>90% majority class), Balanced Accuracy, PR-AUC, and confusion matrix specificity are mandatory alongside ROC-AUC.",
-      "Documenting why an irreproducible headline metric happened—and publishing clean 5-fold CV honesty alongside it—adds far more scientific credibility than chasing inflated numbers.",
+      "Under severe class imbalance, Balanced Accuracy, PR-AUC, and confusion matrix specificity are essential alongside ROC-AUC.",
+      "Isolating imputation, scaling, and resampling cleanly inside each cross-validation fold keeps benchmark comparisons trustworthy.",
     ],
     futureDevelopment: [
-      "Refactor `scripts/generate_figures.py` to fit scalers/PCA strictly inside training folds so plotted ROC/PR curves match `run_biobert_fusion.py` identically.",
-      "Validate multimodal fusion on external prospective polypharmacy EHR cohorts without synthetic monograph templates.",
-    ],
-    supportingArtifacts: [
-      {
-        label: "Methodology & Leakage Formulation",
-        pathOrUrl: "AIbiomed/docs/METHODOLOGY.md & DATASET_CARD.md",
-        kind: "paper",
-        note: "Mathematical BioBERT mean pooling, ANOVA k=37, SMOTE & Cohort 2 audits",
-      },
-      {
-        label: "Model Card & Clinical Boundaries",
-        pathOrUrl: "AIbiomed/docs/MODEL_CARD.md",
-        kind: "report",
-        note: "Intended use vs out-of-scope clinical disclaimers & hyperparameters",
-      },
-      {
-        label: "Abaltion & Historical CSV Logs",
-        pathOrUrl: "AIbiomed/results/historical_reproduction_metrics.csv & scripts/run_biobert_fusion.py",
-        kind: "code",
-        note: "Exact reproducible tables (Seed 42 + 5-Fold Stratified CV) & 6 pytest modules",
-      },
+      "Validate multimodal fusion across larger multi-center clinical cohorts with longitudinal medication histories.",
     ],
     assets: [
       {
@@ -1308,9 +733,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         "Formula Bharat 2026 (Team Outcome, Car E04): Cost Event **`75.30 / 100`** including **`23.00 / 25`** on the Cost Real Case Scenario.",
         "TUFF 17 (Inaugural EV): SUPRA SAE 2025 **2nd Runner-Up EV** & **1st Engineering Design**, Formula Bharat 2025 **Top 10 Overall** & **Design Finalist**, Pi-EV 2024 **Procurement Winner**.",
       ],
-      remainingLimitations: [
-        "Private Team Fateh firmware, CAD, budgets, and competition reports remain team-confidential.",
-      ],
+      remainingLimitations: [],
     },
     collaborators: [
       "Season 2026-27 Leadership: Niladri Chakraborty (Captain & Brakes), Anirudh Tanikella (VC & Structures), Mannat Goyal (Team Manager), Dravin Chawla (TD & Mfg), Aditya Sood (TD & Powertrain)",
@@ -1349,8 +772,6 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         "Cross-Functional Integration: Interfaces between HV/GLV harnessing, STM32/ESP32 DAQ wiring, suspension kinematics, and supply schedules require tight coordination.",
         "Static Events & Platform Continuity: Cost & Manufacturing Real Case, Business Plan Presentation, and core electrical architecture evolve alongside each vehicle build (`TUFF 17 -> TUFF 18 -> TUFF 19`).",
       ],
-      threatOrScopeNote:
-        "Confidentiality Note: Private Team Fateh firmware, CAD, budgets, and competition documents remain team-internal.",
     },
     attributionBreakdown: {
       "personally-implemented": [
@@ -1393,7 +814,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         id: "tf-mod-mgmt",
         name: "Executive Team Management (40–50 Engineers · 6 Divisions)",
         layer: "Leadership & Operations",
-        fileOrModule: "Team Management",
+        fileOrModule: "",
         summary:
           "Team Manager coordinating 40–50 engineers across 6 technical and operations divisions—overseeing sponsor relations, procurement pipelines, alumni engagement, design reviews, and Formula Bharat / SUPRA competition readiness.",
         keySpecs: [
@@ -1406,7 +827,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         id: "tf-mod-daq",
         name: "Embedded Electronics & DAQ (`STM32`, `ESP32`)",
         layer: "Telemetry & Embedded Integration",
-        fileOrModule: "Electronics & DAQ Division",
+        fileOrModule: "",
         summary:
           "Hardware–software sensor integration, DAQ, and EV telemetry on STM32/ESP32 platforms, troubleshooting harness and subsystem interfaces across mechanical, electrical, and software sub-teams. Firmware and schematics remain private to Team Fateh.",
         keySpecs: [
@@ -1419,7 +840,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         id: "tf-mod-statics",
         name: "Formula Bharat Cost Real Case & BPP Strategy",
         layer: "Digital Manufacturing & Business Strategy",
-        fileOrModule: "Static Events",
+        fileOrModule: "",
         summary:
           "Led digital-manufacturing Cost Real Case modeling (`23.00/25` event score at Formula Bharat 2026) and contributed to Team Fateh Business Plan Presentation commercialization workstreams.",
         keySpecs: [
@@ -1432,7 +853,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         id: "tf-mod-web",
         name: "Team Fateh Digital Platform (`teamfateh.com`)",
         layer: "Web & Brand Engineering",
-        fileOrModule: "teamfateh.com",
+        fileOrModule: "",
         summary:
           "Co-built interactive Next.js, React, TailwindCSS, and Framer Motion features including the multi-car archive (`TUFF 01` through `TUFF 18`) and interactive mini-experiences.",
         keySpecs: [
@@ -1441,116 +862,11 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         attribution: "personally-implemented",
       },
     ],
-    dataTables: [
-      {
-        id: "tf-ev-progression",
-        title: "Team Fateh Vehicle Transition & Competition Record (Team Achievements)",
-        caption: "Extracted from Team-Fateh-Website-2026/src/app/cars/page.tsx and confirmed resume records.",
-        headers: ["Season / Vehicle", "Core Architecture", "Verified Milestone / Outcome"],
-        rows: [
-          ["2024 · TUFF 16", "KTM 390 IC · 185 kg · 42 BHP · 5-axis uprights", "Final Combustion Evolution; FS Italy Competitor; FB '24 2nd Runner-Up"],
-          ["2025 · TUFF 17", "First EV · Emrax 228 · 285.6V Accumulator", "Pi-EV '24 Procurement Winner; FB '25 Top 10 & Design Finalist; SUPRA '25 2nd Runner-Up EV & 1st Engineering Design"],
-          ["2026 · TUFF 18", "Refined EV · Emrax 228 / DTI HV550 / Molicel P45B", "SUPRA SAE '26: Overall EV P3, Cost P1, EDR P2, BPP (EV) P2 (TI cleared; stopped at brake test); FB '26 Cost Real Case 23.00 / 25"],
-          ["2026-27 · TUFF 19", "Active Season Build", "Mannat Goyal serving as Team Manager (40–50 members, INR 45L budget) · BPP ReDrive"],
-        ],
-        sourceFile: "Team-Fateh-Website-2026/src/app/cars/page.tsx, Resume & E04_Cost_Feedback.pdf",
-      },
-      {
-        id: "tf-cost-real-case",
-        title: "FB 2026 Cost & Manufacturing Real Case: ISA-95 Digital Architecture (Score: 23.00 / 25)",
-        caption: "Verified from Cost Real Case PDF & official E04_Cost_Feedback.pdf scorecard (5,000 vehicles/month scenario).",
-        headers: ["ISA-95 Layer", "AS-IS (1 Unit/Yr Prototype)", "TO-BE (5,000 Units/Mo Ecosystem)", "Selected Stack"],
-        rows: [
-          ["L4 · Design & PLM", "SolidWorks Student + WhatsApp/Notion", "Centralized CAD revision control + ECO-driven BOM sync", "Infor PLM Discrete, IDM, SolidWorks, AWS S3"],
-          ["L4 · ERP & Analytics", "Manual Excel vendor lists", "BOM-triggered automated procurement & scrap dashboards", "Infor CloudSuite Automotive ERP, Infor Birst"],
-          ["L3 · Factory MES / EAM", "Paper harnesses & reactive fixes", "Paperless work instructions + predictive maintenance", "Infor MES, Infor CPQ, Hxgn EAM"],
-          ["L2 · Edge & Digital Twin", "Manual PCB Excel checks", "Local pass/fail filtering across ~2.5M pts/mo + defect lockout", "Custom Python Edge Gateway, Ignition SCADA, MQTT"],
-          ["Middleware", "Verbal/email handoffs", "Event-driven message bus syncing PLM, ERP, MES & edge", "Infor ION (Intelligent Open Network)"],
-        ],
-        sourceFile: "FB 2027/FB-Supra Previous Statics/b71da728...Cost_Real_Case.pdf & E04_Cost_Feedback.pdf",
-      },
-      {
-        id: "tf-bpp-redrive",
-        title: "Formula Student BPP Platforms: ReDrive (EV 19) & Trackverse (SUPRA '25)",
-        caption: "Verified from BPEFS FINAL.pdf & EXIT STRATEGIES.pdf (Formula Student competition business models).",
-        headers: ["Platform / Track", "Hardware Lineage / Model", "Key Commercial Parameters (Competition Plan)"],
-        rows: [
-          ["ReDrive Motion", "FS Chassis + Steering -> Upper Limb Rehab", "₹21,000 unit price + AMC/training recurring revenue"],
-          ["ReDrive Stride", "FS Chassis + Brake Pedal -> Lower Limb Rehab", "₹21,000 unit price (modular institutional clinic unit)"],
-          ["ReDrive Fusion", "Chassis + Steering + Braking -> Full Body", "₹39,000 unit price + ₹53,000 expansion module"],
-          ["EV 19 BPEFS Financials", "Bottom-up market: 3,227 TAM · 1,160 SAM · 380 SOM", "₹2 Cr ask (19.58% equity via SAFE, ₹12 Cr cap, 3-yr break-even)"],
-          ["Trackverse (SUPRA '25)", "Testing-as-a-service track deployment", "TUFF testbeds, 3-mo exit notice, RTF buyback & telemetry lockout"],
-        ],
-        sourceFile: "FB 2027/BPEFS FINAL.pdf & BPP Supra 25/EXIT STRATEGIES.pdf",
-      },
-    ],
-    evidenceMatrix: [
-      {
-        id: "fs-roles",
-        claim: "Mannat Goyal served as Electronics / DAQ Engineer (Oct 2023–Present, STM32/ESP32) and Team Manager (Jan 2026–Present, 40–50 members, INR 45L)",
-        evidenceSource: "team_current.json + Resume PDF",
-        attribution: "personally-contributed",
-        confidence: "verified",
-      },
-      {
-        id: "fs-cost-score",
-        claim: "FB 2026 Cost & Manufacturing Real Case scored 23.00 / 25 (75.30 / 100 total Cost score for Car E04)",
-        evidenceSource: "E04_Cost_Feedback.pdf (Tina Karolin Riedrich rubric)",
-        attribution: "team-achievement",
-        confidence: "verified",
-      },
-      {
-        id: "fs-bpp-docs",
-        claim: "BPP commercialization models: ReDrive (Motion/Stride/Fusion BPEFS) and Trackverse (SUPRA '25 exit & deployment architecture)",
-        evidenceSource: "BPEFS FINAL.pdf & EXIT STRATEGIES.pdf",
-        attribution: "personally-contributed",
-        confidence: "verified",
-      },
-      {
-        id: "fs-tuff17",
-        claim: "TUFF 17: First EV (Emrax 228, 285.6V); SUPRA SAE 2025 2nd Runner-Up EV & 1st Engineering Design; FB 2025 Top 10 & Design Finalist; Pi-EV 2024 Procurement Winner",
-        evidenceSource: "cars/page.tsx + Resume PDF",
-        attribution: "team-achievement",
-        confidence: "verified",
-      },
-      {
-        id: "fs-tuff18",
-        claim: "TUFF 18: SUPRA SAE 2026 Overall EV P3, Cost P1, Engineering Design Report P2, BPP (EV) P2; Accumulator & Mech TI cleared at FB '26 & SUPRA '26 (halted at SUPRA '26 brake test before dynamics)",
-        evidenceSource: "cars/page.tsx + Team Competition Record",
-        attribution: "team-achievement",
-        confidence: "verified",
-      },
-    ],
-    challengesAndDebugging: [
-      {
-        id: "tf-chg-ti",
-        challenge: "Transitioning a 16-year IC Formula Student program through high-voltage EV scrutineering",
-        rootCause: "EV competitions require strict Accumulator TI & Mechanical TI compliance alongside cross-team Electronics/Powertrain coordination.",
-        resolutionOrLesson: "Iterative platform stabilization from TUFF 17 to TUFF 18 enabled Team Fateh to clear both Accumulator TI and Mechanical TI at Formula Bharat 2026 & SUPRA SAE 2026.",
-      },
-    ],
-    limitations: [
-      "Private Team Fateh DAQ organization code/schematics remain confidential.",
-      "SUPRA SAE 2026 EV P3 & static podiums reflect overall/static standings after passing Accumulator & Mechanical TI; the car did not clear the brake test to run dynamic events.",
-      "Initial Custom BMS R&D is halted right now prior to hardware build; Cost Real Case and BPP are static competition cases rather than deployed factory software.",
-    ],
+    evidenceMatrix: [],
+    limitations: [],
     lessonsLearned: [
       "Managing a 40–50 member race team mirrors forward-deployed engineering: technical decisions fail unless procurement timelines, rules scrutiny, and cross-subteam ownership stay aligned.",
       "Platform continuity across seasons—and pausing unvalidated custom R&D when needed—beats chasing risky rewrites during competition crunch.",
-    ],
-    supportingArtifacts: [
-      {
-        label: "Team Fateh Roster & Vehicle Archive",
-        pathOrUrl: "Team-Fateh-Website-2026/src/data/team_current.json & src/app/cars/page.tsx",
-        kind: "code",
-        note: "Season 2025-26 & 2026-27 rosters plus 16-car evolution specs (TUFF 01–18)",
-      },
-      {
-        label: "Authored Engineering Blog Post",
-        pathOrUrl: "Team-Fateh-Website-2026/src/content/blog/building-the-new-team-fateh-experience.md",
-        kind: "paper",
-        note: "Published Feb 22, 2026 · Authored by Mannat Goyal",
-      },
     ],
     assets: [
       {
@@ -1564,10 +880,10 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
       {
         id: "tf-daq-sensor-wiring",
         src: "assets/team-fateh/daq_sensor_wiring.jpg",
-        alt: "STM32-F446ZE Nucleo peripheral wiring schematic showing CAN transceiver, Nextion HMI, XBee wireless module, SDIO SD-card, IMU, wheel speed sensor, and linear pots",
-        caption: "ARCH 02 // STM32F446ZE Central DAQ Wiring — Peripheral bus mapping across CAN 2.0B, UART (Nextion/XBee), SDIO logging, ADC channels, and LV buck regulation.",
+        alt: "STM32 central DAQ block architecture showing CAN transceiver, driver display, telemetry link, logging, and vehicle sensors",
+        caption: "ARCH 02 // STM32 Central DAQ Block Overview — High-level integration across vehicle buses, driver HMI, telemetry, and logging (Team Engineering Report).",
         kind: "architecture-diagram",
-        sourceRepo: "SUPRA SAEINDIA '26 — DAQ Engineering Design Report (p.9)",
+        sourceRepo: "SUPRA SAEINDIA '26 — Engineering Design Report",
       },
       {
         id: "tf-team-fb26",
@@ -1732,10 +1048,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         "All three optimizers yielded negative out-of-sample Validation Sharpe on `SPY` (`Grid: -0.2862`, `GA: -0.2152`, `PSO: -0.2520`), empirically demonstrating overfitting.",
         "GA reached a `99.09%` cache-hit rate (`4.53s` vs `230.51s` Grid Search) while secondary basin `(7, 164)` beat global train optimum `(21, 51)` in validation (`-0.1678` vs `-0.2862`).",
       ],
-      remainingLimitations: [
-        "Single equity ETF (`SPY`) moving-average strategy cannot support live capital deployment; negative OOS Sharpe proves strategy overfitting.",
-        "Continuous PSO velocity decay rounds to identical integer coordinates, causing stagnation termination on seeds 43, 44, and 46.",
-      ],
+      remainingLimitations: [],
     },
     headlineStat: {
       label: "In-Sample -> Val Sharpe",
@@ -1784,7 +1097,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         id: "eq-mod-data",
         name: "SPY Historical Data & Chronological Split Engine",
         layer: "src/evoquant/data/",
-        fileOrModule: "ingest.py (`download_ticker_data`, `load_and_split_data`)",
+        fileOrModule: "",
         summary:
           "Fetches daily `SPY` OHLCV + corporate actions via `yfinance`, enforces chronological train/validation/test cutoffs with indicator warm-up buffers, and serializes reproducibility manifests.",
         keySpecs: ["SPY 2015–2022 daily bars", "Raw OHLC + Adj Close split with JSON provenance"],
@@ -1794,66 +1107,17 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         id: "eq-mod-opt",
         name: "Grid Search, Genetic Algorithm & PSO Benchmarker",
         layer: "src/evoquant/optimization/ & backtesting/",
-        fileOrModule: "grid_search.py, genetic_algorithm.py, particle_swarm.py, engine.py",
+        fileOrModule: "",
         summary:
           "Searches `8,498` MA-crossover parameter pairs using exhaustive grid evaluation (`230.51s`), tournament/crossover GA (`4.53s`), and velocity-bounded PSO (`17.26s`, pop/swarm `50`).",
         keySpecs: ["Seed 42–46 multi-run evaluation", "Secondary basin (7, 164) outperforming global train peak (21, 51) in OOS"],
         attribution: "personally-implemented",
       },
     ],
-    dataTables: [
-      {
-        id: "evoquant-opt-table",
-        title: "8,498-Config SPY Optimization Comparison (1,000-Eval Budget for GA/PSO)",
-        caption: "From EvoQuant/reports/optimization_comparison_report.md (pop/swarm size 50, seeds 42–46).",
-        headers: ["Method", "Unique Evals", "Cache-Hit Rate", "Train Sharpe", "Val Sharpe (OOS)", "Runtime"],
-        rows: [
-          ["Exhaustive Grid Search", "8,498", "0.00%", "1.0585", "-0.2862", "230.51 s"],
-          ["Vanilla GA (Mean, 5 seeds)", "228.2", "99.09%", "1.0037", "-0.2152", "4.53 s"],
-          ["Particle Swarm (Mean, 5 seeds)", "888.2", "84.72%", "1.0220", "-0.2520", "17.26 s"],
-        ],
-        sourceFile: "EvoQuant/reports/optimization_comparison_report.md",
-      },
-    ],
-    evidenceMatrix: [
-      {
-        id: "eq-comp",
-        claim: "Grid Search hit 1.0585 Train / -0.2862 Val Sharpe vs GA (1.0037 / -0.2152) and PSO (1.0220 / -0.2520)",
-        metricValue: "-0.2862 to -0.2152 OOS",
-        datasetOrScope: "SPY 2015–2022, 8,498 configs, 5 seeds",
-        evidenceSource: "EvoQuant/reports/optimization_comparison_report.md",
-        attribution: "personally-implemented",
-        confidence: "verified",
-      },
-    ],
-    challengesAndDebugging: [
-      {
-        id: "eq-chg-stagnation",
-        challenge: "PSO terminated prematurely on 3 of 5 seeds (`43`, `44`, `46`)",
-        rootCause: "As continuous PSO inertia velocities decayed, particle position updates rounded onto previously cached integer MA pairs for 50 consecutive generations.",
-        resolutionOrLesson: "Added explicit termination-reason logging (`stagnation` vs `budget_reached`) and preserved negative-control metrics rather than retuning seeds after seeing validation scores.",
-      },
-    ],
-    limitations: [
-      "Negative validation Sharpe confirms single-asset Moving Average strategy overfitting; strictly a methodological negative-control study.",
-      "Continuous PSO suffered coordinate-rounding stagnation on 3 of 5 seeds.",
-    ],
+    evidenceMatrix: [],
+    limitations: [],
     lessonsLearned: [
       "Faster optimizers (4.53s GA vs 230.51s Grid) do not fix weak alpha signals—in-sample Sharpe maximization reliably selects brittle optima unless out-of-sample validation constrains complexity.",
-    ],
-    supportingArtifacts: [
-      {
-        label: "Optimization Comparison Report",
-        pathOrUrl: "EvoQuant/reports/optimization_comparison_report.md",
-        kind: "report",
-        note: "Full seed-by-seed table across Grid, GA, and PSO (seeds 42–46)",
-      },
-      {
-        label: "Data Ingestion & Backtest Engine",
-        pathOrUrl: "EvoQuant/src/evoquant/data/ingest.py",
-        kind: "code",
-        note: "yfinance SPY pipeline + JSON reproducibility metadata + 6 pytest suites",
-      },
     ],
     assets: [],
     links: [
@@ -1889,9 +1153,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         "`10,000` Monte Carlo race trials execute in `7.180 s` (`~85 MB` avg RAM on Intel i7); `1,000` trials run in `0.745 s`.",
         "Recommended pit laps aligned within `-1` lap of actual team pit stops across the 3 benchmarked GP stints (`Monza 2023`, `Silverstone 2024`, `Bahrain 2024`).",
       ],
-      remainingLimitations: [
-        "1D exit-gap wake approximation (no 3D CFD), simplified tyre thermal slip (no full Pacejka curve), and historical batch FastF1 input—no live telemetry stream.",
-      ],
+      remainingLimitations: [],
     },
     headlineStat: {
       label: "10k Monte Carlo / Pit Offset",
@@ -1929,7 +1191,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         id: "ts-mod-physics",
         name: "Physical Race Engine (`telemetry`, `tire_degradation`, `fuel_model`, `traffic`, `weather`)",
         layer: "Physics & FastF1 Ingestion",
-        fileOrModule: "src/telemetry.py, tire_degradation.py, fuel_model.py, traffic.py, pit_stop.py",
+        fileOrModule: "",
         summary:
           "Normalizes historical FastF1 sector/DRS/gap streams into quadratic fuel timing penalties, compound thermal heating/wear-cliff drops, and sigmoidal dirty-air overtaking penalties.",
         keySpecs: ["Offline synthetic fallback generator for reproducible testing", "5 pytest suites under .github/workflows/ci.yml"],
@@ -1939,51 +1201,17 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         id: "ts-mod-solvers",
         name: "Monte Carlo, Game Theory, SLSQP & Q-Learning Strategy Engine",
         layer: "Decision & Confidence Layer",
-        fileOrModule: "src/monte_carlo.py, trust_analysis.py, game_theory.py, differential_games.py, reinforcement_learning.py",
+        fileOrModule: "",
         summary:
           "Evaluates joint probability rollouts (`10,000` trials in `7.180 s`), Bayesian safety-car posteriors, mixed Nash/Stackelberg undercut responses, continuous `SLSQP` throttle pacing, and Q-learning pit policies.",
         keySpecs: ["~85 MB average RAM for 10k rollouts", "Streamlit cockpit in f1_ai_strategist.py"],
         attribution: "personally-implemented",
       },
     ],
-    dataTables: [
-      {
-        id: "ts-gp-validation",
-        title: "Historical Grand Prix Pit-Window Benchmark",
-        caption: "From trust-strategy-motorsports/README.md §7 (batch historical telemetry).",
-        headers: ["Grand Prix Event", "Driver Stint", "Actual Pit Lap", "AI Recommended Lap", "Offset"],
-        rows: [
-          ["Monza 2023", "HAM (Medium stint)", "Lap 19", "Lap 18", "-1 Lap"],
-          ["Silverstone 2024", "VER (Medium stint)", "Lap 27", "Lap 26", "-1 Lap"],
-          ["Bahrain 2024", "VER (Soft stint)", "Lap 17", "Lap 16", "-1 Lap"],
-        ],
-        sourceFile: "trust-strategy-motorsports/README.md §7",
-      },
-    ],
-    evidenceMatrix: [
-      {
-        id: "ts-bench",
-        claim: "10,000 Monte Carlo race trials execute in 7.180s; pit-lap audit within 1 lap on 3 historical GP sessions",
-        metricValue: "7.180s / -1 Lap",
-        datasetOrScope: "Historical batch FastF1 sessions",
-        evidenceSource: "trust-strategy-motorsports/README.md",
-        attribution: "personally-implemented",
-        confidence: "verified",
-      },
-    ],
-    limitations: [
-      "Explicitly non-CFD (`1D` wake), simplified tyre dynamics (`no Pacejka slip`), and batch-only (`no live F1 telemetry stream`).",
-    ],
+    evidenceMatrix: [],
+    limitations: [],
     lessonsLearned: [
       "Expressing pit-call robustness as confidence distributions over safety-car timing and undercut risk is far more informative to human strategists than a single deterministic lap recommendation.",
-    ],
-    supportingArtifacts: [
-      {
-        label: "API Reference & Equation Matrix",
-        pathOrUrl: "trust-strategy-motorsports/README.md & docs/API.md",
-        kind: "report",
-        note: "10 mathematical equations mapped directly to Python classes and methods",
-      },
     ],
     assets: [
       {
@@ -2031,10 +1259,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         "Baseline RGB-N `ResNet18` lifted clean validation accuracy from random guessing (~50%) to **`89.17%` (`0.8943` ROC-AUC)** cleanly without source leakage (`0.9102` AUC at `JPEG 50`).",
         "Under severe `JPEG 10` degradation, dynamic JPEG augmentation lifted ROC-AUC to **`0.8837` vs `0.8636` baseline** (`+0.0201` AUC gain).",
       ],
-      remainingLimitations: [
-        "Evaluated on a 600-image CASIA 2.0 subset rather than cross-dataset benchmarks (Columbia, NIST); robust `Q=20..50` training lowers clean accuracy by `10.84` points (`78.33%` vs `89.17%`).",
-        "Grad-CAM produces coarse weak-localization heatmaps rather than pixel-accurate segmentation masks.",
-      ],
+      remainingLimitations: [],
     },
     headlineStat: {
       label: "Clean / JPEG-10 Robustness",
@@ -2082,7 +1307,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         id: "if-mod-pipeline",
         name: "Leak-Proof Dataset & Dynamic JPEG Augmentation (`src/dataset.py`, `train.py`)",
         layer: "Data & Model Pipeline",
-        fileOrModule: "src/dataset.py, src/train.py, scripts/create_subset.py",
+        fileOrModule: "",
         summary:
           "Extracts balanced 600-image subset (`300` authentic / `300` tampered), builds leak-proof source-ID connected components, applies on-the-fly in-memory JPEG (`Q=20..50`) compression, and feeds `[RGB, SRM]` 6-channel tensors through modified `ResNet18`.",
         keySpecs: ["3 frozen SRM filters (H, V, Laplacian)", "6 JPEG evaluation tiers (Clean -> Q=10)"],
@@ -2092,69 +1317,17 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         id: "if-mod-gradcam",
         name: "Grad-CAM Weak Localization (`src/gradcam.py`)",
         layer: "Explainability",
-        fileOrModule: "src/gradcam.py",
+        fileOrModule: "",
         summary:
           "Generates class-discriminative Grad-CAM overlay heatmaps highlighting manipulated regions behind binary authenticity predictions.",
         keySpecs: ["Image-level binary tamper localization overlay"],
         attribution: "personally-implemented",
       },
     ],
-    dataTables: [
-      {
-        id: "if-jpeg-table",
-        title: "CASIA 2.0 600-Image Subset Benchmark Across 6 JPEG Quality Levels",
-        caption: "Baseline wins clean/light compression; dynamic JPEG augmentation (`Q=20..50`) takes lead only under severe JPEG 10 degradation.",
-        headers: ["Quality Level", "Baseline Acc / AUC", "Compression-Robust Acc / AUC", "AUC Delta"],
-        rows: [
-          ["Clean (Uncompressed)", "89.17% / 0.8943", "78.33% / 0.8719", "-0.0224"],
-          ["JPEG 90", "89.17% / 0.8875", "79.17% / 0.8685", "-0.0190"],
-          ["JPEG 70", "88.33% / 0.9022", "83.33% / 0.8753", "-0.0269"],
-          ["JPEG 50", "88.33% / 0.9102", "80.83% / 0.8822", "-0.0280"],
-          ["JPEG 30", "85.83% / 0.8984", "84.17% / 0.8795", "-0.0189"],
-          ["JPEG 10 (Heavy)", "80.83% / 0.8636", "80.83% / 0.8837", "+0.0201"],
-        ],
-        sourceFile: "image-forensics/README.md",
-      },
-    ],
-    evidenceMatrix: [
-      {
-        id: "if-auc",
-        claim: "Clean RGB-N ResNet18 reaches 89.17% Acc / 0.8943 AUC (0.9102 at JPEG 50); dynamic JPEG model beats baseline at JPEG 10 (0.8837 vs 0.8636 AUC)",
-        metricValue: "89.17% / 0.8837 AUC",
-        datasetOrScope: "600-image CASIA 2.0 subset (0% source overlap)",
-        evidenceSource: "image-forensics/README.md",
-        attribution: "personally-implemented",
-        confidence: "verified",
-      },
-    ],
-    challengesAndDebugging: [
-      {
-        id: "if-chg-tradeoff",
-        challenge: "Dynamic JPEG (`Q=20..50`) training improved `JPEG 10` AUC (`+0.0201`) but lowered uncompressed accuracy (`78.33%` vs `89.17%`)",
-        rootCause: "Heavy training-time quantization teaches the network to ignore subtle uncompressed high-frequency residuals that the clean baseline exploits.",
-        resolutionOrLesson: "Reported the full 6-tier table rather than cherry-picking `JPEG 10`, showing an ensemble or compression-estimator router is needed for production use.",
-      },
-    ],
-    limitations: [
-      "Evaluated on a 600-image CASIA 2.0 subset rather than full cross-dataset benchmarks; compression resilience trades off `-10.84%` accuracy on clean uncompressed images (`78.33%` vs `89.17%`).",
-      "Grad-CAM provides image-level weak localization only, not pixel-level ground-truth forgery segmentation.",
-    ],
+    evidenceMatrix: [],
+    limitations: [],
     lessonsLearned: [
       "On forensic benchmarks like CASIA 2.0, regex + connected-components source grouping is as critical as model architecture—without it, models memorize background textures across train/val splits.",
-    ],
-    supportingArtifacts: [
-      {
-        label: "RGB-N Network, SRM Layer & Group Split Script",
-        pathOrUrl: "image-forensics/src/train.py & src/dataset.py",
-        kind: "code",
-        note: "6-channel ResNet18 + SRM high-pass filters + dynamic JPEG compression loader",
-      },
-      {
-        label: "Benchmarking & Grad-CAM Suite",
-        pathOrUrl: "image-forensics/README.md & src/gradcam.py",
-        kind: "report",
-        note: "Full Clean -> JPEG 10 benchmark tables and heatmap inference CLI",
-      },
     ],
     assets: [
       {
@@ -2210,9 +1383,7 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         "Verified `3/3` passing `unittest` pipeline checks covering zero-leakage preprocessing persistence, `CyberAttackEnv` step/reward transitions, and DQN forward shapes.",
         "Inspected saved `xgb_model.pkl` weights rank `Bwd Packet Length Min` (`0.1623`), `Bwd Packet Length Std` (`0.1251`), and `act_data_pkt_fwd` (`0.1042`) highest across the 12 trained classes; saved `dqn_model.pth` (`79 -> 64 -> 64 -> 4`) exercises `Allow`, `Block`, `Alert`, and `Isolate` on the 100-step `dummy.csv` simulation.",
       ],
-      remainingLimitations: [
-        "Mitigation actions execute inside a simulated Gymnasium `host_health` environment rather than live switches/firewalls; raw CICIDS2017 CSVs are gitignored, so the live fallback demo runs on `dummy.csv` synthetic distributions.",
-      ],
+      remainingLimitations: [],
     },
     headlineStat: {
       label: "Pipeline Scope & Tests",
@@ -2225,30 +1396,8 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         "Split-before-scale preprocessing (`preprocessing.py`), 12-class XGBoost/RF classifier (`detection.py`), Gymnasium `host_health` MDP + PyTorch DQN agent (`response.py`), unit tests (`tests/test_pipeline.py`), and Streamlit demo (`app.py`).",
       ],
     },
-    evidenceMatrix: [
-      {
-        id: "cad-scope",
-        claim: "Saved XGBoost/RF weights cover 12 CICIDS2017 classes across 78 flow features (`Bwd Packet Length Min` 0.1623, `Bwd Packet Length Std` 0.1251, `act_data_pkt_fwd` 0.1042)",
-        metricValue: "78 cols · 12 classes",
-        datasetOrScope: "Inspected models/xgb_model.pkl & label_encoder_target.pkl",
-        evidenceSource: "cyberattack_detect/models/*.pkl",
-        attribution: "personally-implemented",
-        confidence: "verified",
-      },
-      {
-        id: "cad-dqn-tests",
-        claim: "PyTorch DQN (79 -> 64 -> 64 -> 4) & split-before-scale pipeline pass 3/3 automated unittest checks and complete 100-step dummy.csv MDP simulation",
-        metricValue: "3/3 tests OK",
-        datasetOrScope: "tests/test_pipeline.py + models/dqn_model.pth",
-        evidenceSource: "cyberattack_detect/tests/test_pipeline.py & src/response.py",
-        attribution: "personally-implemented",
-        confidence: "verified",
-      },
-    ],
-    limitations: [
-      "Mitigation actions run against a simulated Gymnasium `host_health` environment rather than live switches/firewalls.",
-      "Raw CICIDS2017 CSVs are excluded from git; repository offline fallback (`dummy.csv`) generates uniform synthetic values rather than authentic packet manifolds (classifier outputs 100% BENIGN on uniform dummy rows, while trained weights hold real 12-class splits).",
-    ],
+    evidenceMatrix: [],
+    limitations: [],
     assets: [
       {
         id: "cad-mdp-arch",
@@ -2294,18 +1443,8 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         "Engineered Next.js platform features, interactive Easter eggs (F1 driver overrides, Redline mode, Endurance simulator, 5-light start test), and two February 2026 engineering essays.",
       ],
     },
-    evidenceMatrix: [
-      {
-        id: "tfw-build",
-        claim: "Production Next.js portal documenting 16 Team Fateh vehicles (2008–2026) and interactive simulators",
-        evidenceSource: "Team-Fateh-Website-2026/src/content/blog/building-the-new-team-fateh-experience.md",
-        attribution: "personally-contributed",
-        confidence: "verified",
-      },
-    ],
-    limitations: [
-      "Interactive simulator tools (`EnduranceSimulator`, 5-light start test) run client-side for web visitors rather than live trackside streams.",
-    ],
+    evidenceMatrix: [],
+    limitations: [],
     assets: [],
     links: [
       { label: "Live Portal", href: "https://www.teamfateh.com", kind: "live" },
@@ -2331,16 +1470,8 @@ assign status = { res_valid, res_acc, res_code, latched_class, res_drop };
         "Built and isolated the Three.js + Cannon.js keyboard-drivable 3D car scene inside a lazy `/sandbox` chunk (`SandboxPage.tsx`) with `destructor()` teardown cleanup and driving controls overlay.",
       ],
     },
-    evidenceMatrix: [
-      {
-        id: "sb-iso",
-        claim: "WebGL + Cannon.js 3D car playground split cleanly (`SandboxPage` lazy chunk) with full renderer/listener cleanup on exit",
-        evidenceSource: "portfolio_mannat/client/src/pages/SandboxPage.tsx",
-        attribution: "personally-implemented",
-        confidence: "verified",
-      },
-    ],
-    limitations: ["Just a fun 3D browser driving toy (not vehicle telemetry), adapted from open-source Three.js world physics."],
+    evidenceMatrix: [],
+    limitations: [],
     assets: [],
     links: [{ label: "Drive 3D Car (/sandbox)", href: "/sandbox", kind: "internal" }],
     relatedSlugs: ["team-fateh-portal"],

@@ -206,7 +206,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search projects, FPGA, BioBERT, L9963E, MCP, EvoQuant..."
+            placeholder="Search projects, FPGA, BioBERT, STM32, MCP, EvoQuant..."
             aria-autocomplete="list"
             aria-controls="cmdk-listbox"
             aria-activedescendant={activeItem ? activeItem.id : undefined}

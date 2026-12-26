@@ -561,40 +561,38 @@ export function generateSlide(projectId, slideIndex) {
 
             ctx.fillStyle = '#ffffff'
             ctx.font = '20px monospace'
-            ctx.fillText('• Connects custom STM32 acquisition boards to dashboard logs', 80, 280)
-            ctx.fillText('• Monitors high-frequency 500Hz CAN bus telemetry', 80, 330)
-            ctx.fillText('• Visualizes sensor metrics: cell voltage, temperature, speed', 80, 380)
-            ctx.fillText('• Implements Next.js framework for historical analytics logging', 80, 430)
-        } else if (slideIndex === 1) {
+            ctx.fillText('• Connects STM32/ESP32 vehicle acquisition to pit telemetry', 80, 280)
+            ctx.fillText('• Built across TUFF 17–19 Formula Student Electric builds', 80, 330)
+            ctx.fillText('• Coordinates Electronics/DAQ & teamfateh.com web ops', 80, 380)
+            ctx.fillText('• Competition results: SUPRA EV P3, FB Cost Real Case 23/25', 80, 430)
+        } else if (projectId === 'fateh_hub' && slideIndex === 1) {
             ctx.fillStyle = '#ffb3c6'
             ctx.font = 'bold 32px monospace'
-            ctx.fillText('CAN BUS TELEMETRY FEED LOGS', 80, 140)
+            ctx.fillText('FORMULA STUDENT EV TELEMETRY OVERVIEW', 80, 140)
 
-            // Draw fake serial feed lines
-            const hexLogs = [
-                '10:43:22.105 [CAN] ID: 0x0A2  DATA: 00 24 A2 FF 48 C9 00 00',
-                '10:43:22.107 [CAN] ID: 0x0B5  DATA: A3 B1 22 14 F0 EE B9 A0',
-                '10:43:22.109 [CAN] ID: 0x1C1  DATA: 45 4E 47 49 4E 45 5f 4f',
-                '10:43:22.111 [CAN] ID: 0x2A1  DATA: FF FF A8 12 F8 90 28 B1',
-                '10:43:22.113 [CAN] ID: 0x0A2  DATA: 00 24 A2 FF 48 C9 00 01',
-                '10:43:22.115 [CAN] ID: 0x0B5  DATA: A3 B1 22 14 F0 EE B9 A2'
+            const summaryLines = [
+                'PLATFORM:   TUFF 17–19 Formula Student Electric Builds',
+                'HARDWARE:   STM32 & ESP32 Embedded Sensor Integration',
+                'TEAM OPS:   Cross-Subteam Coordination & Sponsor Liaison',
+                'EVENTS:     SUPRA SAE EV P3 | Cost P1 | EDR P2 | BPP P2',
+                'DIGITAL:    teamfateh.com Web Platform & Engineering Blog'
             ]
 
             ctx.fillStyle = '#0f172a'
-            ctx.fillRect(80, 180, 860, 260)
+            ctx.fillRect(80, 180, 860, 240)
             ctx.strokeStyle = '#ebd9cc'
             ctx.lineWidth = 1.5
-            ctx.strokeRect(80, 180, 860, 260)
+            ctx.strokeRect(80, 180, 860, 240)
 
             ctx.fillStyle = '#80ff80'
-            ctx.font = '16px monospace'
-            hexLogs.forEach((log, idx) => {
-                ctx.fillText(log, 100, 220 + idx * 35)
+            ctx.font = '17px monospace'
+            summaryLines.forEach((line, idx) => {
+                ctx.fillText(line, 100, 225 + idx * 38)
             })
 
             ctx.fillStyle = '#ebd9cc'
             ctx.font = '18px monospace'
-            ctx.fillText('Status: CONNECTED // BAUD RATE: 500Kbps // NODES: 6', 80, 480)
+            ctx.fillText('High-level EV overview (private schematics/firmware omitted)', 80, 465)
         } else {
             ctx.fillStyle = '#ffb3c6'
             ctx.font = 'bold 32px monospace'
